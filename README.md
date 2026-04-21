@@ -7,19 +7,25 @@
     <a href="https://twitter.com/intent/follow?screen_name=pwnagotchi"><img src="https://img.shields.io/twitter/follow/pwnagotchi?style=social&logo=twitter" alt="follow on Twitter"></a>
 </p>
 
-This is a fork of the [original pwnagotchi project](https://github.com/evilsocket/pwnagotchi). I have heavily updated my fork to enable pwnagotchi to run well on a Raspberry Pi Zero 2 W. **I will not support the original RPiZW. The board is obsolete and unpowered. Spend $15 and get an RPiZ2W. Issues about the original RPiZW will be immediately closed.** Major changes include:
+This is a fork of the [original pwnagotchi project](https://github.com/evilsocket/pwnagotchi). I have heavily updated my fork to enable pwnagotchi to run well on a Raspberry Pi Zero 2 W. Major changes include:
 
 1. **Remove all dependency on Kali-Pi** (causes more problems than it fixes) :boom: :boom:
-2. Update to [Old Stable Buster Lite 2023-05-03](https://downloads.raspberrypi.org/raspios_oldstable_lite_armhf/images/raspios_oldstable_lite_armhf-2023-05-03/)
+2. Update to [Old Stable Bullseye-32 Lite 2024-03-12](https://downloads.raspberrypi.org/raspios_oldstable_lite_armhf/images/raspios_oldstable_lite_armhf-2024-03-12/)
 3. Compile [nexmon from source](https://github.com/seemoo-lab/nexmon)
     * Raspberry Pi Zero 2W (RPiZ2W) supported via firmware patch bcm43436b0/9_88_4_65 (43430/2) and bcm43430a1/7_45_41_46 (43430/1)
     * Raspberry Pi 3B+ (RPi3B+) and Pi 4 (RPi4) supported via firmware patch bcm43455c0/7_45_206/
-4. Update to [Go v1.21.5](https://go.dev/dl/)
+4. Update to [Go v1.22.4](https://go.dev/dl/)
 5. Compile [BetterCap from source](https://github.com/bettercap/bettercap)
 6. Install screenrc and [my preferred configuration for it](https://github.com/aluminum-ice/screenrc)
 7. Install aircrack-ng
 8. Install pwnagotchi plugin for the Waveshare UPS hat, Mastodon, and aircrack (to delete empty pcap files); need to manually add configuration to config.toml
 9. Turn off power saving mode for the wifi chip to prevent BRCM firmware crashes during packet injection (e.g., deauth attack)
+
+If you'd like to support my work, contributions can be sent to my BTC wallet: 1CdEWNasdBbu4mB8QgfhFnWwKjHJVJaWZF
+
+![50653A40-45F3-4D92-A89E-5FCBD20F60CC_4_5005_c](https://github.com/aluminum-ice/pwnagotchi/assets/12374267/04761c6e-f6a7-40b1-803f-6ee6e6bf2278)
+
+**This fork does not support the original RPiZW. The board is obsolete and underpowered. Issues about the original RPiZW will be immediately closed.**
 
 ---
 
