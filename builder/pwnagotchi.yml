@@ -144,7 +144,7 @@
           - libfl-dev
           - g++
           - xxd
-    go_lang:    "go1.22.4"
+    go_lang:    "go1.24.4"
     swap_size:  "512"
 
   environment:
@@ -407,7 +407,7 @@
       export GOFLAGS=-mod=mod
       mkdir -p $GOPATH/src/github.com/bettercap
       cd $GOPATH/src/github.com/bettercap
-      git clone https://github.com/bettercap/bettercap.git
+      git clone --branch v2.41.5 --depth 1 https://github.com/bettercap/bettercap.git
       cd bettercap
       go mod download
       make build
