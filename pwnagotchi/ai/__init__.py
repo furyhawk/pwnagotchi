@@ -5,8 +5,12 @@ import logging
 # https://stackoverflow.com/questions/40426502/is-there-a-way-to-suppress-the-messages-tensorflow-prints/40426709
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'  # or any {'0', '1', '2'}
 
+AI_AVAILABLE = False
+
 
 def load(config, agent, epoch, from_disk=True):
+    global AI_AVAILABLE
+
     config = config['ai']
     if not config['enabled']:
         logging.info("ai disabled")
@@ -54,7 +58,10 @@ def load(config, agent, epoch, from_disk=True):
 
         logging.debug("[ai] total loading time is %.2fs" % (time.time() - begin))
 
+        AI_AVAILABLE = True
         return a2c
+    except ImportError as e:
+        logging.warning("[ai] AI dependencies unavailable (%s) — running without AI", e)
     except Exception as e:
         logging.exception("error while starting AI (%s)", e)
 
