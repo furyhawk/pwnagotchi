@@ -4,6 +4,57 @@ All notable changes to this fork (`aluminum-ice/pwnagotchi`) are documented
 in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project aims to follow semantic versioning.
 
+## [Unreleased] — targeting v1.9.3 (Phase 1.7: runtime correctness)
+
+Two narrowly-scoped runtime fixes for issues visible on a booted v1.9.0
+image that are direct consequences of the Phase 1 pwngrid removal. No
+dependency changes, no build pipeline changes, no new tests. Phase 1.5
+(dead code sweep) and Phase 1.6 (Packer HCL2 migration) remain ahead of
+this in the release sequence — Phase 1.7 is documented here against its
+own target version (v1.9.3) for traceability.
+
+### Added
+
+- `pwnagotchi/ai/__init__.py`: a module-level `AI_AVAILABLE = False` flag
+  (sub-task A) that callers can import to detect whether the AI stack
+  loaded successfully without having to catch their own `ImportError`.
+  `load()` declares it `global` and sets it to `True` immediately before
+  returning the constructed `A2C` model. Until `load()` is called, or if
+  it fails, the flag stays `False`. Verified:
+  `python3 -c 'import pwnagotchi.ai; print(pwnagotchi.ai.AI_AVAILABLE)'`
+  prints `False`.
+
+### Changed
+
+- `pwnagotchi/ai/__init__.py`: the single `except Exception as e:` in
+  `load()` (sub-task A) was split so the expected-absent case stops
+  pretending to be a crash. `ImportError` now logs at `WARNING`
+  (`[ai] AI dependencies unavailable (...) — running without AI`) with no
+  traceback — this is the path hit on every boot of the armhf image where
+  TensorFlow 1.x has no wheel. Genuine unexpected failures still go
+  through `logging.exception(...)` at `ERROR` with the full traceback. The
+  trailing `logging.warning("[ai] AI not loaded!")` is unchanged.
+- `pwnagotchi/ui/web/templates/base.html`: web UI navigation cleanup
+  (sub-task B, landed earlier on master in commit `e0a0d79`). The
+  `navigation` list dropped the four entries that pointed to `/inbox*`
+  routes deleted in Phase 1 (Inbox, New, Profile, Peers) and now contains
+  only Home (`/`) and Plugins (`/plugins`); the default `active_page`
+  fallback was changed from `'inbox'` to `'home'`; and the footer wrapper
+  gained `data-position="fixed" data-tap-toggle="false"` so the nav bar
+  pins to the bottom of the viewport instead of flowing with content.
+  Verified: no `inbox`/`Inbox`/`Profile`/`Peers` references remain in the
+  template, the Jinja2 template still parses without error, and the
+  existing 11 regression tests continue to pass.
+
+### Known follow-ups
+
+- On-Pi runtime acceptance (pwnlog shows `[WARNING]` not `[ERROR]` for
+  the missing TensorFlow with no traceback; web UI shows only Home and
+  Plugins tabs pinned to the bottom; Shutdown/Reboot/Restart still
+  functional) can only be verified by booting a built image, not in CI.
+  The local checks — flag default, import path, template parse, grep
+  acceptance gates — all pass.
+
 ## [Unreleased] — targeting v1.9.1 (Phase 1.5: dead code sweep)
 
 Removal of dead code left behind by Phase 1. No dependency, feature, or
