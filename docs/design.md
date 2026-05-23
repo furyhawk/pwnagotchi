@@ -19,13 +19,14 @@
 3. [Phase 1 — pwngrid & Peer-Advertising Removal](#3-phase-1--pwngrid--peer-advertising-removal)
 4. [Phase 1.5 — Dead Code Sweep](#4-phase-15--dead-code-sweep)
 5. [Phase 1.6 — Packer HCL2 Migration](#5-phase-16--packer-hcl2-migration)
-6. [Claude Code Implementation Guidance](#6-claude-code-implementation-guidance)
-7. [Phase 2 — 32-bit Stabilisation](#7-phase-2--32-bit-stabilisation)
-8. [Phase 3 — 64-bit Migration](#8-phase-3--64-bit-migration)
-9. [What is Explicitly Out of Scope](#9-what-is-explicitly-out-of-scope)
-10. [Risk Register](#10-risk-register)
-11. [Implementation Sequence](#11-implementation-sequence)
-12. [Appendix](#12-appendix)
+6. [Phase 1.7 — Runtime Correctness](#6-phase-17--runtime-correctness)
+7. [Claude Code Implementation Guidance](#7-claude-code-implementation-guidance)
+8. [Phase 2 — 32-bit Stabilisation](#8-phase-2--32-bit-stabilisation)
+9. [Phase 3 — 64-bit Migration](#9-phase-3--64-bit-migration)
+10. [What is Explicitly Out of Scope](#10-what-is-explicitly-out-of-scope)
+11. [Risk Register](#11-risk-register)
+12. [Implementation Sequence](#12-implementation-sequence)
+13. [Appendix](#13-appendix)
 
 ---
 
@@ -40,6 +41,7 @@ The four phases are:
 - **Phase 1 — pwngrid & Peer-Advertising Removal:** Remove the pwngrid binary, the pwngrid-peer systemd service, the identity/grid Python modules, the grid default plugin, `pwnagotchi/mesh/` (the dot11 peer-advertising layer), the `on_peer_detected` plugin callback, and all related Ansible tasks and config.toml keys. *(Complete — merged as PR #139.)*
 - **Phase 1.5 — Dead Code Sweep:** Remove dead code left behind by Phase 1 but intentionally deferred from it: orphaned `voice.py` methods and i18n strings, dead `friend_face`/`friend_name` layout entries in ~30 `ui/hw/` modules, and the now-unreachable `set_grateful`/`_has_support_network_for` mood logic in `automata.py`.
 - **Phase 1.6 — Packer HCL2 Migration:** Migrate the Packer image build template from the legacy JSON format (`builder/pwnagotchi.json`) to the modern HCL2 format (`builder/pwnagotchi.pkr.hcl`). Verify the image builds successfully before proceeding to Phase 2.
+- **Phase 1.7 — Runtime Correctness:** Fix runtime issues visible on a booted v1.9.0 image that are direct consequences of the Phase 1 pwngrid removal: clean up the AI error log output, add the `AI_AVAILABLE` module flag, and remove the dead Inbox/New/Profile web UI navigation tabs.
 - **Phase 2 — 32-bit Stabilisation:** Upgrade base image to Bookworm 32-bit, Python 3.11, Flask 3.x, pyproject.toml, test infrastructure, NetworkManager networking.
 - **Phase 3 — 64-bit Migration:** Migrate to Bookworm 64-bit, replace TF1/SB2 with PyTorch/SB3, aarch64 image.
 
@@ -511,27 +513,162 @@ Phase 1.6 is mechanical and low-risk. A single Claude Code session handles all t
 
 ---
 
-## 6. Claude Code Implementation Guidance
+## 6. Phase 1.7 — Runtime Correctness
+
+**Objective:** Fix two runtime issues visible on a booted v1.9.0 image that are direct consequences of the Phase 1 pwngrid removal. No dependency changes, no build pipeline changes, no new tests beyond verifying the fixes work.
+
+**Entry condition:** Phase 1.6 image build verified (v1.9.2).
+
+**Scope:** `pwnagotchi/ai/__init__.py` and the web UI frontend template(s) in `pwnagotchi/ui/web/`. Do not touch `handler.py` (the inbox routes were already removed in Phase 1), `requirements.in`, the Ansible playbook, or any test file.
+
+**Why before Phase 2:** Both issues produce visible errors on every boot of the current image. Carrying them into Phase 2 means the Phase 2 test baseline is testing against a codebase with known runtime defects, and any new errors are harder to isolate.
+
+---
+
+### 6.1 Sub-task A — AI error log cleanup and `AI_AVAILABLE` flag
+
+**What:** On every boot, `pwnagotchi/ai/__init__.py` logs at `ERROR` level with a full Python traceback when TensorFlow is not installed:
+
+```
+[ERROR] error while starting AI (No module named 'tensorflow')
+(most recent call last):
+  File ".../pwnagotchi/ai/__init__.py", line 21, in load
+    from stable_baselines import A2C
+  ...
+No module named 'tensorflow'
+```
+
+This is misleading — it is not an error, it is the known and expected state on armhf Python 3.9 where TensorFlow 1.x has no wheel. The current `except` block uses `logging.exception()` which always logs at ERROR and always dumps the traceback regardless of exception type.
+
+**What to do:**
+
+1. Add a module-level `AI_AVAILABLE = False` flag at the top of `ai/__init__.py`, declared as a `global` inside `load()` and set to `True` only when all dependencies load and the model initialises successfully
+2. Split the single `except Exception` block into two:
+   - `except ImportError as e:` → `logging.warning("[ai] AI dependencies unavailable (%s) — running without AI", e)` — no traceback
+   - `except Exception as e:` → keep `logging.exception(...)` for genuine unexpected failures
+3. Move `logging.warning("[ai] AI not loaded!")` to execute after both except branches (it already does — just confirm it stays outside the try block)
+
+**Expected log output after fix:**
+```
+[INFO]    [ai] bootstrapping dependencies ...
+[WARNING] [ai] AI dependencies unavailable (No module named 'tensorflow') — running without AI
+[WARNING] [ai] AI not loaded!
+```
+
+No ERROR, no traceback, one clean WARNING line explaining what's missing.
+
+**Claude Code prompt:**
+
+> *"Read `docs/design.md` Section 6.1. In `pwnagotchi/ai/__init__.py`:*
+>
+> *Step 1: Add `AI_AVAILABLE = False` at module level (after the imports, before the `load()` function). Declare `global AI_AVAILABLE` at the top of `load()`. Set `AI_AVAILABLE = True` immediately before `return a2c` in the success path.*
+>
+> *Step 2: Split the existing `except Exception as e:` block into two separate handlers: first `except ImportError as e:` that calls `logging.warning('[ai] AI dependencies unavailable (%s) — running without AI', e)` with no traceback; then `except Exception as e:` that keeps the existing `logging.exception(...)` call for unexpected failures.*
+>
+> *Show me the full diff before applying. Then run `python3 -c 'import pwnagotchi.ai; print(pwnagotchi.ai.AI_AVAILABLE)'` to confirm the flag is importable and defaults to False. Commit: `Phase 1.7: clean up AI error logging and add AI_AVAILABLE flag`."*
+
+**Acceptance:**
+- `grep "AI_AVAILABLE" pwnagotchi/ai/__init__.py` returns the module-level declaration and the `global` statement
+- `python3 -c 'import pwnagotchi.ai; print(pwnagotchi.ai.AI_AVAILABLE)'` prints `False`
+- On a booted image: pwnlog shows `[WARNING]` not `[ERROR]` for the missing TensorFlow; no traceback in the log
+
+---
+
+### 6.2 Sub-task B — Clean up web UI navigation: remove dead tabs, pin nav to bottom
+
+**What:** The web UI navigation is defined in `pwnagotchi/ui/web/templates/base.html` as a Jinja2 `navigation` list inside a `data-role="footer"` div. The current list contains six entries — Home, Inbox, New, Profile, Peers, and Plugins — of which four (Inbox, New, Profile, Peers) point to `/inbox*` routes deleted in Phase 1 and return 404.
+
+The footer div does not currently have `data-position="fixed"`, so the nav bar flows with page content rather than being pinned to the bottom of the viewport. Adding `data-position="fixed"` and `data-tap-toggle="false"` pins it correctly as a persistent bottom tab bar (standard jQuery Mobile behaviour).
+
+The action buttons (Shutdown, Reboot, Restart) live in `pwnagotchi/ui/web/templates/index.html` inside `{% block content %}` — they are not tabs and are not affected by this change.
+
+**Files:** `pwnagotchi/ui/web/templates/base.html` only. Do not touch `index.html` or any other template.
+
+**What to do:**
+
+1. In `base.html`, replace the `navigation` list with only the two live entries:
+   ```python
+   {% set navigation = [
+       ( '/', 'home', 'eye', 'Home' ),
+       ( '/plugins', 'plugins', 'grid', 'Plugins' ),
+   ] %}
+   ```
+2. Change the `active_page` default from `'inbox'` to `'home'`:
+   ```python
+   {% set active_page = active_page|default('home') %}
+   ```
+3. Add `data-position="fixed"` and `data-tap-toggle="false"` to the footer div:
+   ```html
+   <div data-role="footer" data-position="fixed" data-tap-toggle="false">
+   ```
+   - `data-position="fixed"` pins the nav bar to the bottom of the viewport regardless of scroll position
+   - `data-tap-toggle="false"` disables jQuery Mobile's default hide-on-tap behaviour so the nav stays permanently visible
+
+**Claude Code prompt:**
+
+> *"Read `docs/design.md` Section 6.2. The file to edit is `pwnagotchi/ui/web/templates/base.html`. Make exactly three changes:*
+>
+> *Change 1: Replace the `navigation` list with only two entries — Home (`/`) and Plugins (`/plugins`). Remove Inbox, New, Profile, and Peers entirely.*
+>
+> *Change 2: Change `{% set active_page = active_page|default('inbox') %}` to `{% set active_page = active_page|default('home') %}`.*
+>
+> *Change 3: Change `<div data-role="footer">` to `<div data-role="footer" data-position="fixed" data-tap-toggle="false">`.*
+>
+> *Show me the full diff of all three changes before applying. Do not touch `index.html` or any other template file. After applying, verify `pwnagotchi/ui/web/templates/base.html` is valid HTML by checking it parses without error: `python3 -c \"from jinja2 import Environment, FileSystemLoader; e=Environment(loader=FileSystemLoader('pwnagotchi/ui/web/templates')); e.get_template('base.html'); print('ok')\"`. Commit: `Phase 1.7: remove dead inbox nav tabs, pin nav bar to bottom of viewport`."*
+
+**Acceptance:**
+- `grep -n "inbox\|Inbox\|Profile\|Peers\|peers" pwnagotchi/ui/web/templates/base.html` returns nothing
+- `grep "data-position" pwnagotchi/ui/web/templates/base.html` returns `data-position="fixed"`
+- `grep "active_page|default" pwnagotchi/ui/web/templates/base.html` shows `'home'` not `'inbox'`
+- On a booted image: web UI shows only Home and Plugins tabs pinned to the bottom; no Inbox/New/Profile/Peers tabs; Shutdown/Reboot/Restart buttons still visible in home content area
+
+---
+
+### 6.3 Phase 1.7 Deliverables
+
+| Deliverable | File(s) | Acceptance |
+|---|---|---|
+| `AI_AVAILABLE` flag | `pwnagotchi/ai/__init__.py` | `python3 -c 'import pwnagotchi.ai; print(pwnagotchi.ai.AI_AVAILABLE)'` prints `False` |
+| AI `ImportError` handled as `WARNING` | `pwnagotchi/ai/__init__.py` | pwnlog shows `[WARNING]` not `[ERROR]` for missing TensorFlow; no traceback |
+| Dead nav tabs removed | `pwnagotchi/ui/web/templates/base.html` | grep for inbox/Inbox/Profile/Peers returns nothing in base.html |
+| Nav bar pinned to bottom | `pwnagotchi/ui/web/templates/base.html` | `data-position="fixed"` present; only Home and Plugins tabs visible |
+| `active_page` default corrected | `pwnagotchi/ui/web/templates/base.html` | Default is `'home'` not `'inbox'` |
+| `CHANGELOG.md` updated | `CHANGELOG.md` | Phase 1.7 entry documents all three fixes |
+
+### 6.4 Phase 1.7 Sequence
+
+1. Sub-task A: Fix `ai/__init__.py` → confirm `AI_AVAILABLE` importable → commit
+2. Sub-task B: Edit `base.html` — remove four dead nav entries, fix active_page default, add fixed footer attributes → commit
+3. Update `CHANGELOG.md` → commit
+4. Boot image: verify pwnlog has no ERROR for TF, verify web UI shows only Home and Plugins pinned to bottom → tag **v1.9.3**
+
+---
+
+## 7. Claude Code Implementation Guidance
 
 All phases are intended to be executed using Claude Code. This section captures practical guidance for structuring those sessions.
 
-### 6.1 General Principles
+### 7.1 General Principles
 
 **One phase per Claude Code session (or sub-task).** Do not span multiple phases in one session. Each phase has a defined entry state, exit state, and verification step.
 
 **Start every session by pointing Claude Code at this document.** Begin with: *"Read `CLAUDE.md` and `docs/design.md`. We are starting Phase [N], Section [X]. Do not make changes outside that scope."*
 
-**Verify before moving on.** Do not start Phase 1.5 until Phase 1 is merged. Do not start Phase 1.6 until Phase 1.5 is tagged. Do not start Phase 2 until Phase 1.6 build is verified. Do not start Phase 3 until Phase 2's pytest baseline passes.
+**Verify before moving on.** Do not start Phase 1.5 until Phase 1 is merged. Do not start Phase 1.6 until Phase 1.5 is tagged. Do not start Phase 1.7 until Phase 1.6 build is verified. Do not start Phase 2 until Phase 1.7 is tagged. Do not start Phase 3 until Phase 2's pytest baseline passes.
 
 **Commit after each numbered step**, not at the end of a session. One step = one commit. This makes the git history reviewable and any single step reversible.
 
 **Scope discipline.** If Claude Code finds something outside the current phase's scope that needs fixing, it should note it but not fix it. Add a `# TODO(phase-N):` comment and move on.
 
-### 6.2 Phase 1: Claude Code Session Plan
+### 9.2 Phase 1: Claude Code Session Plan
 
 *Phase 1 is complete. See PR #139 and Section 3 for the full record.*
 
-### 6.3 Phase 1.5: Claude Code Session Plan
+### 7.2 Phase 1: Claude Code Session Plan
+
+*Phase 1 is complete. See PR #139 and Section 3 for the full record.*
+
+### 7.3 Phase 1.5: Claude Code Session Plan
 
 **Session goal:** Remove the three categories of dead code left by Phase 1. Four tightly-scoped sub-tasks, each its own commit. The prompts are specified verbatim in Sections 4.1–4.4 — use them exactly as written.
 
@@ -547,7 +684,7 @@ All phases are intended to be executed using Claude Code. This section captures 
 - Sub-task C: `bond_encounters_factor` must **not** be removed — it is consumed by `pwnagotchi/ai/epoch.py:87`. The design doc Section 4.3 Step 6 explicitly states this. The acceptance checklist verifies it remains in both files.
 - Sub-task C: The scope-confirmation grep in Step 1 must include `pwnagotchi/ui/view.py` and `pwnagotchi/ai/epoch.py` — both have live references that the original design doc missed. The corrected prompt in Section 4.3 covers these.
 
-### 6.4 Phase 1.6: Claude Code Session Plan
+### 7.4 Phase 1.6: Claude Code Session Plan
 
 **Session goal:** Migrate the Packer template from JSON to HCL2 and verify the image builds. Single session, one commit. The verbatim prompt is in Section 5.5.
 
@@ -559,7 +696,19 @@ All phases are intended to be executed using Claude Code. This section captures 
 - Both `pwnagotchi.json` and `pwnagotchi.pkr.hcl` can coexist briefly during validation, but `pwnagotchi.json` must be deleted before any `packer build` run — Packer will attempt to build both templates if both are present.
 - `packer validate` requires `-var pwn_version=<string>` since the variable has no default. This is expected and correct.
 
-### 6.5 Phase 2: Claude Code Session Plan
+### 7.5 Phase 1.7: Claude Code Session Plan
+
+**Session goal:** Fix two runtime defects from Phase 1 in a single session. Two commits — one per sub-task. Use the verbatim prompts in Sections 6.1 and 6.2.
+
+**Orientation prompt:**
+> *"Read `CLAUDE.md` and `docs/design.md` Section 6 (Phase 1.7). We are fixing two runtime issues from Phase 1: (A) the AI error log cleanup in `pwnagotchi/ai/__init__.py` and (B) the dead inbox/profile nav tabs in the web UI templates. Scope is exactly those two files. Do not touch handler.py, requirements.in, the Ansible playbook, or any test file."*
+
+**What to watch for:**
+- Sub-task A: The `global AI_AVAILABLE` declaration must be inside `load()`, not at module level. The module-level `AI_AVAILABLE = False` is the declaration; `global AI_AVAILABLE` inside the function is what allows assignment to it.
+- Sub-task B: The grep output must be reviewed before any deletion. Some templates use Jinja2 `extends` — the nav tabs may be in a base template rather than `index.html` directly. Claude Code must show the exact lines before removing them.
+- Sub-task B: Do not remove the Plugins tab, mode-switch button, shutdown, or reboot controls — only the `/inbox`, `/inbox/new`, and `/inbox/profile` links.
+
+### 7.6 Phase 2: Claude Code Session Plan
 
 **Session goal:** Upgrade the cleaned codebase to Bookworm 32-bit, Python 3.11, Flask 3.x, and pyproject.toml. Break into sub-sessions.
 
@@ -576,15 +725,15 @@ All phases are intended to be executed using Claude Code. This section captures 
 - pyproject.toml with hatchling requires explicit declaration of data files. Map each `install_file()` call to `[tool.hatch.build.targets.wheel.shared-data]`.
 - pip-compile must be run on a Bookworm 32-bit environment (QEMU or Docker). Do not run on a dev workstation.
 
-### 6.6 Phase 3: Claude Code Session Plan
+### 7.7 Phase 3: Claude Code Session Plan
 
 **Session goal:** Migrate to 64-bit OS, replace AI stack with SB3/PyTorch, update build pipeline for aarch64.
 
 **Recommended sub-sessions:**
 
 1. **Sub-session A — Build pipeline:** *"Update the Ansible base image to Bookworm 64-bit (aarch64). Change `GOARCH` to `arm64` for the bettercap build. Update nexmon to use `ARCH=arm64` and 64-bit kernel headers. Do not touch Python code yet."*
-2. **Sub-session B — gymnasium env adapter + tests:** *"Rewrite `pwnagotchi/ai/` gym.Env wrapper to the gymnasium 0.29 API. The observation space and action space dimensions are unchanged. Show me the method signature changes (step, reset) before rewriting. Then write `tests/test_gym_env.py` covering the 7 tests specified in Section 8.2.3, including the env_checker test."*
-3. **Sub-session C — SB3 integration + tests:** *"Update `ai/__init__.py` to import from `stable_baselines3` instead of `stable_baselines`. Update `requirements.in`: remove `tensorflow`, `stable-baselines`, `keras-*`, `tensorboard`, `gym`; add `torch>=2.1`, `stable-baselines3>=2.0`, `gymnasium>=0.29`. Then write `tests/test_sb3_integration.py` covering the 3 tests in Section 8.2.4."*
+2. **Sub-session B — gymnasium env adapter + tests:** *"Rewrite `pwnagotchi/ai/` gym.Env wrapper to the gymnasium 0.29 API. The observation space and action space dimensions are unchanged. Show me the method signature changes (step, reset) before rewriting. Then write `tests/test_gym_env.py` covering the 7 tests specified in Section 9.2.3, including the env_checker test."*
+3. **Sub-session C — SB3 integration + tests:** *"Update `ai/__init__.py` to import from `stable_baselines3` instead of `stable_baselines`. Update `requirements.in`: remove `tensorflow`, `stable-baselines`, `keras-*`, `tensorboard`, `gym`; add `torch>=2.1`, `stable-baselines3>=2.0`, `gymnasium>=0.29`. Then write `tests/test_sb3_integration.py` covering the 3 tests in Section 9.2.4."*
 4. **Sub-session D — pip-compile aarch64:** *"Run pip-compile against Python 3.11 aarch64 and commit the output as `requirements-aarch64.txt`."*
 
 **What to watch for:**
@@ -592,7 +741,7 @@ All phases are intended to be executed using Claude Code. This section captures 
 - The gymnasium `step()` method returns a 5-tuple. Grep for all `env.step(` call sites and update any that unpack a 4-tuple.
 - The AI sub-session is the highest-risk session. After applying changes, run `tests/test_gym_env.py` before declaring the session complete.
 
-### 7.6 Cross-Phase Guidance
+### 7.8 Cross-Phase Guidance
 
 **The checklist is the contract.** The Phase 1 acceptance checklist is in `CLAUDE.md`. For Phases 1.5, 2, and 3, derive equivalent checklists from the deliverables tables before those sessions begin. Ask Claude Code to work through the checklist at the end of every session.
 
@@ -600,17 +749,17 @@ All phases are intended to be executed using Claude Code. This section captures 
 
 ---
 
-## 7. Phase 2 — 32-bit Stabilisation
+## 8. Phase 2 — 32-bit Stabilisation
 
 **Objective:** Bring the Phase 1–cleaned codebase to a clean, reproducible, well-tested state on the 32-bit armhf target (RPi Zero 2 W, Raspberry Pi OS Bookworm).
 
 The codebase entering this phase is meaningfully smaller: no `grid.py`, no `identity.py`, no `mesh/`, no `pwngrid-peer.service`, no `pycryptodome`.
 
-### 8.1 Base Image: Bookworm 32-bit
+### 9.1 Base Image: Bookworm 32-bit
 
 Update the builder base image URL to Raspberry Pi OS **Bookworm Lite 32-bit (armhf)**. Bookworm is the current stable Raspberry Pi OS release and ships Python 3.11 as the default interpreter. This also sets up a clean OS baseline for Phase 3 (which uses the 64-bit Bookworm variant).
 
-### 8.2 Python Runtime: 3.7 → 3.11
+### 9.2 Python Runtime: 3.7 → 3.11
 
 The pip-compile header in the current `requirements.txt` says "python 3.7". Re-running pip-compile against Bookworm Python 3.11 is required. Breaking changes to audit and fix:
 
@@ -622,7 +771,7 @@ The pip-compile header in the current `requirements.txt` says "python 3.7". Re-r
 | `collections.abc` move (3.10) | Possible in plugins or transitive deps | 2to3 codemod + manual review |
 | `asyncio.coroutine` removed (3.11) | Not directly used; check transitive deps | Dep audit during pip-compile |
 
-### 8.3 Migrate setup.py to pyproject.toml
+### 9.3 Migrate setup.py to pyproject.toml
 
 Replace `setup.py` (which uses `distutils.util.strtobool`) with `pyproject.toml` using the `hatchling` build backend.
 
@@ -631,9 +780,9 @@ Replace `setup.py` (which uses `distutils.util.strtobool`) with `pyproject.toml`
 - **Add:** `requires-python = ">=3.9"`; optional dep groups `[ai]` and `[display]`
 - **Keep:** `requirements.in` / `requirements.txt` as the lock files for the image build. pyproject.toml dependency metadata is kept deliberately loose; the lock files control actual installed versions.
 
-### 8.4 Dependency Cleanup
+### 9.4 Dependency Cleanup
 
-#### 7.4.1 Flask 1.x → 3.x
+#### 8.4.1 Flask 1.x → 3.x
 
 The Flask 1.x + `MarkupSafe < 2.1.0` conflict-prevention hack is the highest-priority dependency fix after the Python upgrade. Flask 1.x is EOL with published CVEs.
 
@@ -650,7 +799,7 @@ The Flask 1.x + `MarkupSafe < 2.1.0` conflict-prevention hack is the highest-pri
 
 The `webcfg` plugin and any plugin using `render_template_string`, `csrf_token()`, or `request.form` must be tested against Flask 3.x. Key API removals: `flask.escape()` → `markupsafe.escape()`; `flask.Markup` → `markupsafe.Markup`.
 
-#### 7.4.2 AI Stack: Retain with Hardened Guard
+#### 8.4.2 AI Stack: Retain with Hardened Guard
 
 TF1.x + stable-baselines 2.x + gym < 0.22 are retained unchanged. The `requirements.in` comment is explicit: SB3/PyTorch requires a 64-bit processor — that is Phase 3.
 
@@ -660,17 +809,17 @@ Harden the AI fallback guard:
 3. In `agent.py`, check `AI_AVAILABLE` before entering AI mode; fall back to `MANU` cleanly
 4. Add a small UI indicator so the operator knows AI is inactive
 
-#### 7.4.3 Regenerate requirements.txt
+#### 8.4.3 Regenerate requirements.txt
 
 Re-run pip-compile against Bookworm Python 3.11. The `--prefer-binary` flag is already in `requirements.in`. `pycryptodome` is now absent. Commit the new `requirements.txt`.
 
 > pip-compile must be run inside a Bookworm 32-bit QEMU or Docker environment to produce correct armhf/piwheels-compatible output. Do not run on an x86 dev machine.
 
-### 7.5 Test Suite
+### 8.5 Test Suite
 
 Add a `tests/` directory at the repo root with a `pytest` harness. All tests must be runnable without hardware (no physical display, no bettercap process, no WiFi interface). All hardware interactions are mocked.
 
-#### 7.5.1 Config Tests (`tests/test_config.py`)
+#### 8.5.1 Config Tests (`tests/test_config.py`)
 
 Tests for `pwnagotchi/fs/__init__.py` and the config merge logic.
 
@@ -681,7 +830,7 @@ Tests for `pwnagotchi/fs/__init__.py` and the config merge logic.
 5. `test_missing_required_key_raises` — accessing a key with no default raises expected exception, not silent `KeyError`
 6. `test_no_grid_keys_in_defaults` — assert `main.plugins.grid` does not appear anywhere in `defaults.toml` *(Phase 1 regression guard)*
 
-#### 7.5.2 bettercap Client Tests (`tests/test_bettercap.py`)
+#### 8.5.2 bettercap Client Tests (`tests/test_bettercap.py`)
 
 Using `responses` library for HTTP mocking and `pytest-asyncio` for websocket mocking.
 
@@ -692,7 +841,7 @@ Using `responses` library for HTTP mocking and `pytest-asyncio` for websocket mo
 5. `test_websocket_reconnect_on_error` — mock websocket error event; assert reconnection is attempted
 6. `test_no_grid_module_imported` — import `pwnagotchi.bettercap`; assert `'pwnagotchi.grid'` not in `sys.modules` *(Phase 1 regression guard)*
 
-#### 7.5.3 Plugin Loader Tests (`tests/test_plugins.py`)
+#### 8.5.3 Plugin Loader Tests (`tests/test_plugins.py`)
 
 1. `test_load_valid_plugin` — minimal in-memory plugin with `__author__`, `__version__`, `on_loaded`; loads without error
 2. `test_plugin_on_loaded_called` — `on_loaded` fires exactly once after load
@@ -701,22 +850,22 @@ Using `responses` library for HTTP mocking and `pytest-asyncio` for websocket mo
 5. `test_unknown_callback_is_ignored` — dispatch unknown callback name; no exception
 6. `test_on_peer_detected_not_registered` — `on_peer_detected` not in loader's known callback registry *(Phase 1 regression guard)*
 
-#### 7.5.4 AI Guard Tests (`tests/test_ai_guard.py`)
+#### 8.5.4 AI Guard Tests (`tests/test_ai_guard.py`)
 
 1. `test_ai_available_false_when_tf_missing` — patch `sys.modules` so TF import raises `ImportError`; assert `pwnagotchi.ai.AI_AVAILABLE is False`
 2. `test_ai_warning_logged_when_tf_missing` — same setup; assert `WARNING` with import error message is emitted
 3. `test_agent_starts_in_manu_when_ai_unavailable` — construct agent with `AI_AVAILABLE = False` and mock config; assert initial mode is `MANU`
 4. `test_ai_available_true_when_tf_present` — patch TF as importable stub; assert `AI_AVAILABLE is True` *(auto-skip if TF not installed)*
 
-### 7.6 Linting and Formatting
+### 8.6 Linting and Formatting
 
 Add `ruff` as the single linter and formatter. Commit `ruff.toml` and `.pre-commit-config.yaml`. Apply formatting as a **separate cosmetic commit** from any functional change so blame history stays readable.
 
-### 7.7 USB Networking
+### 8.7 USB Networking
 
 Replace `/etc/network/interfaces.d/usb0` with a NetworkManager `.nmconnection` profile for the USB gadget interface. Bookworm defaults to NetworkManager; the legacy `ifupdown` approach conflicts with it.
 
-### 7.8 Phase 2 Deliverables
+### 8.8 Phase 2 Deliverables
 
 | Deliverable | Description | Priority |
 |---|---|---|
@@ -734,13 +883,13 @@ Replace `/etc/network/interfaces.d/usb0` with a NetworkManager `.nmconnection` p
 
 ---
 
-## 8. Phase 3 — 64-bit Migration
+## 9. Phase 3 — 64-bit Migration
 
 **Objective:** Migrate the Phase 2–stabilised codebase to a 64-bit (aarch64) target on the same RPi Zero 2 W hardware, running Raspberry Pi OS Bookworm 64-bit. Replace TF1.x/SB2 with PyTorch/SB3.
 
 The `requirements.in` comment is the explicit statement: *"Upgrading to stable-baselines3 is currently impossible because it depends on PyTorch which requires a 64-bit processor."* Phase 3 resolves this.
 
-### 8.1 Architecture Comparison
+### 9.1 Architecture Comparison
 
 | Attribute | Phase 2 (32-bit) | Phase 3 (64-bit) |
 |---|---|---|
@@ -756,15 +905,15 @@ The `requirements.in` comment is the explicit statement: *"Upgrading to stable-b
 | bettercap | Source-built (Go 1.22.4) | Source-built (Go 1.22.4+, GOARCH=arm64) |
 | nexmon | Source-built (arm) | Source-built (arm64 kernel headers) |
 
-### 8.2 AI Stack Migration
+### 9.2 AI Stack Migration
 
-#### 8.2.1 New Stack
+#### 9.2.1 New Stack
 
 Remove from `requirements.in`: `tensorflow`, `stable-baselines`, `keras-applications`, `keras-preprocessing`, `tensorboard`, `gym`.
 
 Add: `torch >= 2.1`, `stable-baselines3 >= 2.0`, `gymnasium >= 0.29`.
 
-#### 8.2.2 gymnasium API Differences
+#### 9.2.2 gymnasium API Differences
 
 | Method | gym 0.14–0.21 (current) | gymnasium 0.29+ (Phase 3) |
 |---|---|---|
@@ -774,7 +923,7 @@ Add: `torch >= 2.1`, `stable-baselines3 >= 2.0`, `gymnasium >= 0.29`.
 
 Rewrite `pwnagotchi/ai/` gym.Env wrapper to the gymnasium API. The observation space and action space dimensions are **unchanged**; only method signatures change. Grep for all `env.step(` call sites and update any that unpack a 4-tuple.
 
-#### 8.2.3 gymnasium Env Tests (`tests/test_gym_env.py`)
+#### 9.2.3 gymnasium Env Tests (`tests/test_gym_env.py`)
 
 Using mock bettercap state dict; no hardware required.
 
@@ -786,7 +935,7 @@ Using mock bettercap state dict; no hardware required.
 6. `test_valid_actions_accepted` — all values in `action_space` accepted by `env.step()` without raising
 7. `test_gymnasium_env_checker` — `gymnasium.utils.env_checker.check_env(env)` raises no warnings or errors
 
-#### 8.2.4 SB3 Integration Tests (`tests/test_sb3_integration.py`)
+#### 9.2.4 SB3 Integration Tests (`tests/test_sb3_integration.py`)
 
 Mark all with `@pytest.mark.slow`. Excluded from fast CI run; run in nightly or pre-release CI.
 
@@ -794,18 +943,18 @@ Mark all with `@pytest.mark.slow`. Excluded from fast CI run; run in nightly or 
 2. `test_a2c_learn_one_step` — `model.learn(total_timesteps=1)` completes without error
 3. `test_model_save_load_roundtrip` — save to temp file; load back; loaded model's policy network has same architecture
 
-#### 8.2.5 Model File Incompatibility
+#### 9.2.5 Model File Incompatibility
 
 TF1.x stable-baselines 2.x model files (`.pkl`) cannot be loaded by stable-baselines3. **Accept the break and re-train from scratch** on Phase 3 images. Do not write migration code. Document clearly in CHANGELOG.md.
 
-### 8.3 Build Pipeline Changes
+### 9.3 Build Pipeline Changes
 
 - **bettercap:** Change `GOARCH=arm` to `GOARCH=arm64` in the Ansible Go build task. No source changes.
 - **nexmon:** Set `ARCH=arm64` and install 64-bit kernel headers. Same chip firmware patches (BCM43436b0, BCM43430a1, BCM43455c0); only the build target changes.
 - **pwngrid:** Already removed in Phase 1. No action needed.
 - **requirements:** Run pip-compile against aarch64 Python 3.11. Commit as `requirements-aarch64.txt`.
 
-### 8.4 Phase 3 Deliverables
+### 9.4 Phase 3 Deliverables
 
 | Deliverable | Description | Priority |
 |---|---|---|
@@ -823,7 +972,7 @@ TF1.x stable-baselines 2.x model files (`.pkl`) cannot be loaded by stable-basel
 
 ---
 
-## 9. What is Explicitly Out of Scope
+## 10. What is Explicitly Out of Scope
 
 | Out of Scope Item | Rationale |
 |---|---|
@@ -840,7 +989,7 @@ TF1.x stable-baselines 2.x model files (`.pkl`) cannot be loaded by stable-basel
 
 ---
 
-## 10. Risk Register
+## 11. Risk Register
 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
@@ -857,7 +1006,7 @@ TF1.x stable-baselines 2.x model files (`.pkl`) cannot be loaded by stable-basel
 
 ---
 
-## 11. Implementation Sequence
+## 12. Implementation Sequence
 
 ### Phase 1: pwngrid & Peer-Advertising Removal ✅ Complete (PR #139)
 
@@ -893,6 +1042,12 @@ TF1.x stable-baselines 2.x model files (`.pkl`) cannot be loaded by stable-basel
 5. Trigger full image build via GitHub Actions. Verify `.img` produced with no errors.
 6. Update `CHANGELOG.md`. Tag **v1.9.2**.
 
+### Phase 1.7: Runtime Correctness (target: v1.9.3)
+
+1. Fix `pwnagotchi/ai/__init__.py`: split `ImportError` from `Exception`; add `AI_AVAILABLE = False` module flag; set to `True` on successful load; log missing dependencies at `WARNING` not `ERROR`.
+2. Find and remove the Inbox, New, and Profile navigation tabs from the web UI frontend template(s) in `pwnagotchi/ui/web/` — grep for the tab labels to locate the exact file.
+3. Update `CHANGELOG.md`. Tag **v1.9.3**.
+
 ### Phase 2: 32-bit Stabilisation
 
 1. Update builder base image to Raspberry Pi OS Bookworm Lite 32-bit.
@@ -918,7 +1073,7 @@ TF1.x stable-baselines 2.x model files (`.pkl`) cannot be loaded by stable-basel
 
 ---
 
-## 12. Appendix
+## 13. Appendix
 
 ### A. Phase 1 & 1.5 Acceptance Checklists
 
