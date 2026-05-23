@@ -244,9 +244,60 @@ All items complete. See `CHANGELOG.md` and `docs/design.md` Section 3 for the fu
 
 ---
 
+### Phase 1.7 — runtime correctness (target: v1.9.3)
+
+**Entry condition:** Phase 1.6 image build verified.
+
+**Scope:** `pwnagotchi/ai/__init__.py` and web UI templates in `pwnagotchi/ui/web/`. No dependency changes, no build pipeline changes.
+
+#### Sub-task A — AI error log cleanup
+
+**Files:** `pwnagotchi/ai/__init__.py`
+
+Add `AI_AVAILABLE = False` at module level. Inside `load()`, declare `global AI_AVAILABLE` and set `AI_AVAILABLE = True` on the success path. Split the single `except Exception` into two handlers: `except ImportError` logs at WARNING with no traceback; `except Exception` keeps the full `logging.exception()` for unexpected failures.
+
+**Prompt for Claude Code:**
+> *"Read `docs/design.md` Section 6.1. In `pwnagotchi/ai/__init__.py`: add `AI_AVAILABLE = False` at module level; declare `global AI_AVAILABLE` at the top of `load()`; set `AI_AVAILABLE = True` immediately before `return a2c`; split `except Exception` into `except ImportError` (WARNING, no traceback) and `except Exception` (keep logging.exception). Show me the full diff before applying. Then run `python3 -c 'import pwnagotchi.ai; print(pwnagotchi.ai.AI_AVAILABLE)'` to confirm it defaults to False. Commit."*
+
+**Acceptance:** pwnlog shows `[WARNING]` not `[ERROR]` for missing TensorFlow; no traceback.
+
+---
+
+#### Sub-task B — Clean up web UI navigation
+
+**Files:** `pwnagotchi/ui/web/templates/base.html` only. Do not touch `index.html`.
+
+**Context:** The nav is a Jinja2 `navigation` list in `base.html` inside a `data-role="footer"` div. Four of the six entries (Inbox, New, Profile, Peers) point to deleted `/inbox*` routes. The footer also lacks `data-position="fixed"` so the nav flows with content instead of being pinned to the bottom of the viewport.
+
+Three precise changes to `base.html`:
+1. Replace `navigation` list with only `('/', 'home', 'eye', 'Home')` and `('/plugins', 'plugins', 'grid', 'Plugins')`
+2. Change `active_page|default('inbox')` to `active_page|default('home')`
+3. Change `<div data-role="footer">` to `<div data-role="footer" data-position="fixed" data-tap-toggle="false">`
+
+**Prompt for Claude Code:**
+> *"Read `docs/design.md` Section 6.2. Edit `pwnagotchi/ui/web/templates/base.html` with exactly three changes: (1) replace the navigation list with only Home (`/`) and Plugins (`/plugins`); (2) change `active_page|default('inbox')` to `active_page|default('home')`; (3) change `<div data-role=\"footer\">` to `<div data-role=\"footer\" data-position=\"fixed\" data-tap-toggle=\"false\">`. Show me the full diff before applying. Do not touch any other file. Commit: `Phase 1.7: remove dead inbox nav tabs, pin nav bar to bottom of viewport`."*
+
+**Acceptance:**
+- `grep -n "inbox\|Inbox\|Profile\|Peers" pwnagotchi/ui/web/templates/base.html` returns nothing
+- `grep "data-position" pwnagotchi/ui/web/templates/base.html` returns `data-position="fixed"`
+- On a booted image: only Home and Plugins tabs visible, pinned to bottom; Shutdown/Reboot/Restart still work
+
+---
+
+#### Phase 1.7 acceptance checklist
+- [ ] `python3 -c 'import pwnagotchi.ai; print(pwnagotchi.ai.AI_AVAILABLE)'` prints `False`
+- [ ] pwnlog shows `[WARNING]` not `[ERROR]` for missing TensorFlow; no traceback
+- [ ] `grep -n "inbox\|Inbox\|Profile\|Peers" pwnagotchi/ui/web/templates/base.html` returns nothing
+- [ ] `grep "data-position" pwnagotchi/ui/web/templates/base.html` returns `data-position="fixed"`
+- [ ] `grep "active_page|default" pwnagotchi/ui/web/templates/base.html` shows `'home'` not `'inbox'`
+- [ ] Web UI: only Home and Plugins tabs, pinned to bottom; Shutdown/Reboot/Restart still functional
+- [ ] CHANGELOG.md updated
+
+---
+
 ### Phase 2 — 32-bit stabilisation (target: v2.0.0)
 
-**Entry condition:** Phase 1.5 acceptance checklist fully green.
+**Entry condition:** Phase 1.7 acceptance checklist fully green.
 
 **Scope:** Upgrade base image to Bookworm 32-bit, Python 3.11, Flask 3.x, and pyproject.toml. Add full test infrastructure. Migrate USB networking to NetworkManager. No AI stack changes.
 
