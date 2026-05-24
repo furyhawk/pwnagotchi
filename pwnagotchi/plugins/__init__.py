@@ -93,6 +93,12 @@ def one(plugin_name, event_name, *args, **kwargs):
                 lock_name = "%s::%s" % (plugin_name, cb_name)
                 locked_cb_args = (lock_name, callback, *args, *kwargs)
                 executor.submit(locked_cb, *locked_cb_args)
+            except RuntimeError as e:
+                # The executor is shut down during mode transitions (manual→auto
+                # restarts). Callbacks fired during shutdown are expected to fail
+                # this way — log at DEBUG only so the log isn't flooded with
+                # ERRORs for a normal operational event.
+                logging.debug("plugin executor shut down, skipping %s.%s: %s" % (plugin_name, cb_name, e))
             except Exception as e:
                 logging.error("error while running %s.%s : %s" % (plugin_name, cb_name, e))
                 logging.error(e, exc_info=True)
@@ -138,4 +144,3 @@ def load(config):
 
     on('loaded')
     on('config_changed', config)
-
