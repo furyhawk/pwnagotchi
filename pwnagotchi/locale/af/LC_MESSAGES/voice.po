@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 1.5.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2019-11-29 21:50+0100\n"
+"POT-Creation-Date: 2026-05-24 02:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: MatthewNunu https://github.com/MatthewNunu\n"
 "Language-Team: \n"
@@ -91,30 +91,6 @@ msgid "My crime is that of curiosity ..."
 msgstr "My misdaad is dié van nuuskierigheid ..."
 
 #, python-brace-format
-msgid "Hello {name}! Nice to meet you."
-msgstr "Hallo {name}! Lekker om jou te ontmoet."
-
-#, python-brace-format
-msgid "Yo {name}! Sup?"
-msgstr "Yo {name}! Sup?"
-
-#, python-brace-format
-msgid "Hey {name} how are you doing?"
-msgstr "Haai {name} hoe doen jy?"
-
-#, python-brace-format
-msgid "Unit {name} is nearby!"
-msgstr "Eenheid {name}} is naby!"
-
-#, python-brace-format
-msgid "Uhm ... goodbye {name}"
-msgstr "Uhm ... totsiens {name}"
-
-#, python-brace-format
-msgid "{name} is gone ..."
-msgstr "{name} is weg ..."
-
-#, python-brace-format
 msgid "Whoops ... {name} is gone."
 msgstr "Whoops ... {name} is weg."
 
@@ -193,16 +169,20 @@ msgstr "Kickbanning {mac}!"
 msgid "Cool, we got {num} new handshake{plural}!"
 msgstr "Koel, ons het {num} nuwe handdruk gekry!"
 
-#, python-brace-format
-msgid "You have {count} new message{plural}!"
-msgstr "Jy het {count} nuwe boodskap!"
-
 msgid "Oops, something went wrong ... Rebooting ..."
 msgstr "Oops, iets het verkeerd gegaan ... Herlaai ..."
 
 #, python-brace-format
+msgid "Uploading data to {to} ..."
+msgstr ""
+
+#, python-brace-format
 msgid "Kicked {num} stations\n"
 msgstr "Geskop {num} stasies\n"
+
+#, fuzzy
+msgid "Made >999 new friends\n"
+msgstr "Gemaak {num} nuwe vriende\n"
 
 #, python-brace-format
 msgid "Made {num} new friends\n"
@@ -212,22 +192,15 @@ msgstr "Gemaak {num} nuwe vriende\n"
 msgid "Got {num} handshakes\n"
 msgstr "Het {num} handdrukke\n"
 
-msgid "Met 1 peer"
-msgstr "Ontmoet 1 eweknie"
-
-#, python-brace-format
-msgid "Met {num} peers"
-msgstr "Ontmoet {num} eweknie"
-
 #, python-brace-format
 msgid ""
 "I've been pwning for {duration} and kicked {deauthed} clients! I've also met "
 "{associated} new friends and ate {handshakes} handshakes! #pwnagotchi "
 "#pwnlog #pwnlife #hacktheplanet #skynet"
 msgstr ""
-"Ek was pwning vir {duration} en het {deauthed} kliënte geskop! Ek het ook ontmoet "
-"{associated} nuwe vriende en het {handshakes} handdrukke geëet! #pwnagotchi "
-"#pwnlog #pwnlife #hacktheplanet #skynet"
+"Ek was pwning vir {duration} en het {deauthed} kliënte geskop! Ek het ook "
+"ontmoet {associated} nuwe vriende en het {handshakes} handdrukke geëet! "
+"#pwnagotchi #pwnlog #pwnlife #hacktheplanet #skynet"
 
 msgid "hours"
 msgstr "uur"
@@ -246,3 +219,38 @@ msgstr "minuut"
 
 msgid "second"
 msgstr "tweede"
+
+#, python-brace-format
+#~ msgid "Hello {name}! Nice to meet you."
+#~ msgstr "Hallo {name}! Lekker om jou te ontmoet."
+
+#, python-brace-format
+#~ msgid "Yo {name}! Sup?"
+#~ msgstr "Yo {name}! Sup?"
+
+#, python-brace-format
+#~ msgid "Hey {name} how are you doing?"
+#~ msgstr "Haai {name} hoe doen jy?"
+
+#, python-brace-format
+#~ msgid "Unit {name} is nearby!"
+#~ msgstr "Eenheid {name}} is naby!"
+
+#, python-brace-format
+#~ msgid "Uhm ... goodbye {name}"
+#~ msgstr "Uhm ... totsiens {name}"
+
+#, python-brace-format
+#~ msgid "{name} is gone ..."
+#~ msgstr "{name} is weg ..."
+
+#, python-brace-format
+#~ msgid "You have {count} new message{plural}!"
+#~ msgstr "Jy het {count} nuwe boodskap!"
+
+#~ msgid "Met 1 peer"
+#~ msgstr "Ontmoet 1 eweknie"
+
+#, python-brace-format
+#~ msgid "Met {num} peers"
+#~ msgstr "Ontmoet {num} eweknie"

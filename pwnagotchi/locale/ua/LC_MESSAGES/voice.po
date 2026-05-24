@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2019-10-23 20:56+0200\n"
+"POT-Creation-Date: 2026-05-24 02:10+0000\n"
 "PO-Revision-Date: 2019-11-02 16:20+0200\n"
 "Last-Translator: damoklov <mishanya@protonmail.com>\n"
 "Language-Team: Ukrainian\n"
@@ -42,6 +42,13 @@ msgstr "Генерую ключі, не вимикай живлення ..."
 msgid "Hey, channel {channel} is free! Your AP will say thanks."
 msgstr "Агов, канал {channel} вільний! Ваша точка доступу буде вдячна."
 
+msgid "Reading last session logs ..."
+msgstr ""
+
+#, python-brace-format
+msgid "Read {lines_so_far} log lines so far ..."
+msgstr ""
+
 msgid "I'm bored ..."
 msgstr "Мені сумно ..."
 
@@ -63,6 +70,13 @@ msgstr "Я дуже засмучений ..."
 msgid "I'm sad"
 msgstr "Я засмучений"
 
+#, fuzzy
+msgid "Leave me alone ..."
+msgstr "Я почуваюсь вкрай самотньо ..."
+
+msgid "I'm mad at you!"
+msgstr ""
+
 msgid "I'm living the life!"
 msgstr "Ось таке у мене життя!"
 
@@ -77,22 +91,6 @@ msgstr "Мені так весело!"
 
 msgid "My crime is that of curiosity ..."
 msgstr "Мій єдиний злочин - це допитливість ..."
-
-#, python-brace-format
-msgid "Hello {name}! Nice to meet you."
-msgstr "Привіт, {name}! Приємно познайомитись."
-
-#, python-brace-format
-msgid "Unit {name} is nearby!"
-msgstr "Ціль {name} неподалік!"
-
-#, python-brace-format
-msgid "Uhm ... goodbye {name}"
-msgstr "Що ж ... бувай, {name}"
-
-#, python-brace-format
-msgid "{name} is gone ..."
-msgstr "{name} зникла ..."
 
 #, python-brace-format
 msgid "Whoops ... {name} is gone."
@@ -173,16 +171,20 @@ msgstr "Вилучаю {mac}!"
 msgid "Cool, we got {num} new handshake{plural}!"
 msgstr "Отакої, у нас є {num} нових рукостискань!"
 
-#, python-brace-format
-msgid "You have {count} new message{plural}!"
-msgstr "Нових повідомлень: {count}"
-
 msgid "Oops, something went wrong ... Rebooting ..."
 msgstr "Ой, щось пішло не так ... Перезавантажуюсь ..."
 
 #, python-brace-format
+msgid "Uploading data to {to} ..."
+msgstr ""
+
+#, python-brace-format
 msgid "Kicked {num} stations\n"
 msgstr "Від'єднав {num} станцій\n"
+
+#, fuzzy
+msgid "Made >999 new friends\n"
+msgstr "Нових друзів у мене: {num}\n"
 
 #, python-brace-format
 msgid "Made {num} new friends\n"
@@ -191,13 +193,6 @@ msgstr "Нових друзів у мене: {num}\n"
 #, python-brace-format
 msgid "Got {num} handshakes\n"
 msgstr "Перехопив рукостискань: {num}\n"
-
-msgid "Met 1 peer"
-msgstr "Зустрівся з одним знайомим"
-
-#, python-brace-format
-msgid "Met {num} peers"
-msgstr "Зустрівся з {num}-ма знайомими"
 
 #, python-brace-format
 msgid ""
@@ -226,3 +221,30 @@ msgstr "хвилина"
 
 msgid "second"
 msgstr "секунда"
+
+#, python-brace-format
+#~ msgid "Hello {name}! Nice to meet you."
+#~ msgstr "Привіт, {name}! Приємно познайомитись."
+
+#, python-brace-format
+#~ msgid "Unit {name} is nearby!"
+#~ msgstr "Ціль {name} неподалік!"
+
+#, python-brace-format
+#~ msgid "Uhm ... goodbye {name}"
+#~ msgstr "Що ж ... бувай, {name}"
+
+#, python-brace-format
+#~ msgid "{name} is gone ..."
+#~ msgstr "{name} зникла ..."
+
+#, python-brace-format
+#~ msgid "You have {count} new message{plural}!"
+#~ msgstr "Нових повідомлень: {count}"
+
+#~ msgid "Met 1 peer"
+#~ msgstr "Зустрівся з одним знайомим"
+
+#, python-brace-format
+#~ msgid "Met {num} peers"
+#~ msgstr "Зустрівся з {num}-ма знайомими"

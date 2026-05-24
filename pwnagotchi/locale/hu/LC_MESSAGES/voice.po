@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 1.4.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2020-01-07 20:00+0100\n"
+"POT-Creation-Date: 2026-05-24 02:09+0000\n"
 "PO-Revision-Date: 2020-03-23 0:10+0100\n"
 "Last-Translator: Skeleton022\n"
 "Language-Team: Skeleton022\n"
@@ -91,30 +91,6 @@ msgid "My crime is that of curiosity ..."
 msgstr "Kíváncsiság a bűnöm ..."
 
 #, python-brace-format
-msgid "Hello {name}! Nice to meet you."
-msgstr "Hali {name}! Örülök, hogy találkoztunk."
-
-#, python-brace-format
-msgid "Yo {name}! Sup?"
-msgstr "Hé {name}! Mizu?"
-
-#, python-brace-format
-msgid "Hey {name} how are you doing?"
-msgstr "Hé {name} hogy vagy?"
-
-#, python-brace-format
-msgid "Unit {name} is nearby!"
-msgstr "A {name} nevű egység a közelben van!"
-
-#, python-brace-format
-msgid "Uhm ... goodbye {name}"
-msgstr "Ömm ... ég veled {name}"
-
-#, python-brace-format
-msgid "{name} is gone ..."
-msgstr "{name} eltűnt ..."
-
-#, python-brace-format
 msgid "Whoops ... {name} is gone."
 msgstr "Whoops ... {name} eltűnt."
 
@@ -193,31 +169,32 @@ msgstr "{mac} kirúgva és kitiltva!"
 msgid "Cool, we got {num} new handshake{plural}!"
 msgstr "Király, kaptunk {num} új üzenetet!"
 
-#, python-brace-format
-msgid "You have {count} new message{plural}!"
-msgstr "{count} új üzeneted van!"
-
 msgid "Oops, something went wrong ... Rebooting ..."
 msgstr "Ops, valami rosszul sikerült ... Újraindítás ..."
+
+#, python-brace-format
+msgid "Uploading data to {to} ..."
+msgstr ""
 
 #, python-brace-format
 msgid "Kicked {num} stations\n"
 msgstr "Kirúgva {num} állomás\n"
 
+#, fuzzy
+msgid "Made >999 new friends\n"
+msgstr ""
+"{num} új barátot\n"
+"találtam\n"
+
 #, python-brace-format
 msgid "Made {num} new friends\n"
-msgstr "{num} új barátot\ntaláltam\n"
+msgstr ""
+"{num} új barátot\n"
+"találtam\n"
 
 #, python-brace-format
 msgid "Got {num} handshakes\n"
 msgstr "{num} kézfogást szereztem\n"
-
-msgid "Met 1 peer"
-msgstr "1 Társsal találkoztam"
-
-#, python-brace-format
-msgid "Met {num} peers"
-msgstr "Találkoztam {num} társsal"
 
 #, python-brace-format
 msgid ""
@@ -225,8 +202,8 @@ msgid ""
 "{associated} new friends and ate {handshakes} handshakes! #pwnagotchi "
 "#pwnlog #pwnlife #hacktheplanet #skynet"
 msgstr ""
-"Már {duration} ideje dolgozom, kirúgtam {deauthed} klienst! Találkoztam még"
-"{associated} új baráttal és elfogtam {handshakes} kézfogást! #pwnagotchi "
+"Már {duration} ideje dolgozom, kirúgtam {deauthed} klienst! Találkoztam "
+"még{associated} új baráttal és elfogtam {handshakes} kézfogást! #pwnagotchi "
 "#pwnlog #pwnlife #hacktheplanet #skynet"
 
 msgid "hours"
@@ -247,3 +224,37 @@ msgstr "perc"
 msgid "second"
 msgstr "másodperc"
 
+#, python-brace-format
+#~ msgid "Hello {name}! Nice to meet you."
+#~ msgstr "Hali {name}! Örülök, hogy találkoztunk."
+
+#, python-brace-format
+#~ msgid "Yo {name}! Sup?"
+#~ msgstr "Hé {name}! Mizu?"
+
+#, python-brace-format
+#~ msgid "Hey {name} how are you doing?"
+#~ msgstr "Hé {name} hogy vagy?"
+
+#, python-brace-format
+#~ msgid "Unit {name} is nearby!"
+#~ msgstr "A {name} nevű egység a közelben van!"
+
+#, python-brace-format
+#~ msgid "Uhm ... goodbye {name}"
+#~ msgstr "Ömm ... ég veled {name}"
+
+#, python-brace-format
+#~ msgid "{name} is gone ..."
+#~ msgstr "{name} eltűnt ..."
+
+#, python-brace-format
+#~ msgid "You have {count} new message{plural}!"
+#~ msgstr "{count} új üzeneted van!"
+
+#~ msgid "Met 1 peer"
+#~ msgstr "1 Társsal találkoztam"
+
+#, python-brace-format
+#~ msgid "Met {num} peers"
+#~ msgstr "Találkoztam {num} társsal"

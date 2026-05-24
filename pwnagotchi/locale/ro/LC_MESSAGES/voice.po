@@ -3,16 +3,14 @@
 # This file is distributed under the same license as the pwnagotchi package.
 # FIRST AUTHOR <radu.ungureanu@techie.com>, 2019.
 #
-#,
 msgid ""
 msgstr ""
 "Project-Id-Version: 0.0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2019-11-04 12:57+0100\n"
+"POT-Creation-Date: 2026-05-24 02:10+0000\n"
 "PO-Revision-Date: 2019-11-20 00:18+594\n"
 "Last-Translator: Ungureanu Radu-Andrei <radu.ungureanu@techie.com>\n"
-"Language-Team: pwnagotchi <33197631+dadav@users.noreply.github."
-"com>\n"
+"Language-Team: pwnagotchi <33197631+dadav@users.noreply.github.com>\n"
 "Language: ro\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
@@ -93,30 +91,6 @@ msgid "My crime is that of curiosity ..."
 msgstr "Crima mea este una de curiozitate..."
 
 #, python-brace-format
-msgid "Hello {name}! Nice to meet you."
-msgstr "Bună {name}! Mă bucur să te cunosc."
-
-#, python-brace-format
-msgid "Yo {name}! Sup?"
-msgstr "Yo {name}! Cmf?"
-
-#, python-brace-format
-msgid "Hey {name} how are you doing?"
-msgstr "Hey {nume} ce mai faci?"
-
-#, python-brace-format
-msgid "Unit {name} is nearby!"
-msgstr "Unitatea {name} este aproape!"
-
-#, python-brace-format
-msgid "Uhm ... goodbye {name}"
-msgstr "Uhm... Pa {name}"
-
-#, python-brace-format
-msgid "{name} is gone ..."
-msgstr "{name} a dispărut."
-
-#, python-brace-format
 msgid "Whoops ... {name} is gone."
 msgstr "Oops... {name} a dispărut."
 
@@ -195,16 +169,20 @@ msgstr "Îi dau kickban lui {mac}"
 msgid "Cool, we got {num} new handshake{plural}!"
 msgstr "Șmecher, avem {num} de handshake-uri noi!"
 
-#, python-brace-format
-msgid "You have {count} new message{plural}!"
-msgstr "Ai {count} mesaj(e) nou/noi!"
-
 msgid "Oops, something went wrong ... Rebooting ..."
 msgstr "OOps, ceva s-a întamplat... Îmi dau reboot...+"
 
 #, python-brace-format
+msgid "Uploading data to {to} ..."
+msgstr ""
+
+#, python-brace-format
 msgid "Kicked {num} stations\n"
 msgstr "Am dat afară {num} de stații\n"
+
+#, fuzzy
+msgid "Made >999 new friends\n"
+msgstr "Am făcut {num} prieteni noi \n"
 
 #, python-brace-format
 msgid "Made {num} new friends\n"
@@ -214,20 +192,14 @@ msgstr "Am făcut {num} prieteni noi \n"
 msgid "Got {num} handshakes\n"
 msgstr "Am primit {num} de handshake-uri\n"
 
-msgid "Met 1 peer"
-msgstr "Am întalnit un peer"
-
-#, python-brace-format
-msgid "Met {num} peers"
-msgstr "Am întalnit {num} de peer-uri"
-
 #, python-brace-format
 msgid ""
 "I've been pwning for {duration} and kicked {deauthed} clients! I've also met "
 "{associated} new friends and ate {handshakes} handshakes! #pwnagotchi "
 "#pwnlog #pwnlife #hacktheplanet #skynet"
-msgstr "Eu am făcut pwning pentru {duration} și am dat afara {deauthed} clienți! "
-"De asemenea, am întalnit {associated} prieteni noi și am mancat {handshakes} de "
+msgstr ""
+"Eu am făcut pwning pentru {duration} și am dat afara {deauthed} clienți! De "
+"asemenea, am întalnit {associated} prieteni noi și am mancat {handshakes} de "
 "handshake-uri! #pwnagotchi #pwnlog #pwnlife #hacktheplanet #skynet"
 
 msgid "hours"
@@ -247,3 +219,38 @@ msgstr "minut"
 
 msgid "second"
 msgstr "secundă"
+
+#, python-brace-format
+#~ msgid "Hello {name}! Nice to meet you."
+#~ msgstr "Bună {name}! Mă bucur să te cunosc."
+
+#, python-brace-format
+#~ msgid "Yo {name}! Sup?"
+#~ msgstr "Yo {name}! Cmf?"
+
+#, python-brace-format
+#~ msgid "Hey {name} how are you doing?"
+#~ msgstr "Hey {nume} ce mai faci?"
+
+#, python-brace-format
+#~ msgid "Unit {name} is nearby!"
+#~ msgstr "Unitatea {name} este aproape!"
+
+#, python-brace-format
+#~ msgid "Uhm ... goodbye {name}"
+#~ msgstr "Uhm... Pa {name}"
+
+#, python-brace-format
+#~ msgid "{name} is gone ..."
+#~ msgstr "{name} a dispărut."
+
+#, python-brace-format
+#~ msgid "You have {count} new message{plural}!"
+#~ msgstr "Ai {count} mesaj(e) nou/noi!"
+
+#~ msgid "Met 1 peer"
+#~ msgstr "Am întalnit un peer"
+
+#, python-brace-format
+#~ msgid "Met {num} peers"
+#~ msgstr "Am întalnit {num} de peer-uri"

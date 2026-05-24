@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2019-10-05 14:10+0200\n"
+"POT-Creation-Date: 2026-05-24 02:09+0000\n"
 "PO-Revision-Date: 2019-10-02 17:20+0000\n"
 "Language-Team: pwnagotchi <33197631+dadav@users.noreply.github.com>\n"
 "Language: italian\n"
@@ -33,9 +33,19 @@ msgstr "IA pronta."
 msgid "The neural network is ready."
 msgstr "La rete neurale è pronta."
 
+msgid "Generating keys, do not turn off ..."
+msgstr ""
+
 #, python-brace-format
 msgid "Hey, channel {channel} is free! Your AP will say thanks."
 msgstr "Hey, il canale {channel} è libero! Il tuo AP ringrazia."
+
+msgid "Reading last session logs ..."
+msgstr ""
+
+#, python-brace-format
+msgid "Read {lines_so_far} log lines so far ..."
+msgstr ""
 
 msgid "I'm bored ..."
 msgstr "Che noia ..."
@@ -58,6 +68,13 @@ msgstr "Sono molto triste..."
 msgid "I'm sad"
 msgstr "Sono triste"
 
+#, fuzzy
+msgid "Leave me alone ..."
+msgstr "Mi sento così solo..."
+
+msgid "I'm mad at you!"
+msgstr ""
+
 msgid "I'm living the life!"
 msgstr "Mi sento vivo!"
 
@@ -74,22 +91,6 @@ msgid "My crime is that of curiosity ..."
 msgstr ""
 
 #, python-brace-format
-msgid "Hello {name}! Nice to meet you. {name}"
-msgstr "Ciao {name}! E' un piacere. {name}"
-
-#, python-brace-format
-msgid "Unit {name} is nearby! {name}"
-msgstr "L'Unità {name} è vicina! {name}"
-
-#, python-brace-format
-msgid "Uhm ... goodbye {name}"
-msgstr "Uhm ... addio {name}, mi mancherai..."
-
-#, python-brace-format
-msgid "{name} is gone ..."
-msgstr "{name} se n'è andato ..."
-
-#, python-brace-format
 msgid "Whoops ... {name} is gone."
 msgstr "Whoops ...{name} se n'è andato."
 
@@ -99,6 +100,12 @@ msgstr "{name} è scomparso..."
 
 msgid "Missed!"
 msgstr "Ehi! Dove sei andato!?"
+
+msgid "Good friends are a blessing!"
+msgstr ""
+
+msgid "I love my friends!"
+msgstr ""
 
 msgid "Nobody wants to play with me ..."
 msgstr "Nessuno vuole giocare con me..."
@@ -118,6 +125,12 @@ msgstr ""
 
 #, python-brace-format
 msgid "ZzzZzzz ({secs}s)"
+msgstr ""
+
+msgid "Good night."
+msgstr ""
+
+msgid "Zzz"
 msgstr ""
 
 #, python-brace-format
@@ -160,8 +173,16 @@ msgid "Oops, something went wrong ... Rebooting ..."
 msgstr "Ops, qualcosa è andato storto ... Riavvio ..."
 
 #, python-brace-format
+msgid "Uploading data to {to} ..."
+msgstr ""
+
+#, python-brace-format
 msgid "Kicked {num} stations\n"
 msgstr "{num} stazioni pestate\n"
+
+#, fuzzy
+msgid "Made >999 new friends\n"
+msgstr "{num} nuovi amici\n"
 
 #, python-brace-format
 msgid "Made {num} new friends\n"
@@ -170,13 +191,6 @@ msgstr "{num} nuovi amici\n"
 #, python-brace-format
 msgid "Got {num} handshakes\n"
 msgstr "{num} handshakes presi\n"
-
-msgid "Met 1 peer"
-msgstr "1 peer incontrato"
-
-#, python-brace-format
-msgid "Met {num} peers"
-msgstr "{num} peers incontrati"
 
 #, python-brace-format
 msgid ""
@@ -205,3 +219,26 @@ msgstr "minuto"
 
 msgid "second"
 msgstr "secondo"
+
+#, python-brace-format
+#~ msgid "Hello {name}! Nice to meet you. {name}"
+#~ msgstr "Ciao {name}! E' un piacere. {name}"
+
+#, python-brace-format
+#~ msgid "Unit {name} is nearby! {name}"
+#~ msgstr "L'Unità {name} è vicina! {name}"
+
+#, python-brace-format
+#~ msgid "Uhm ... goodbye {name}"
+#~ msgstr "Uhm ... addio {name}, mi mancherai..."
+
+#, python-brace-format
+#~ msgid "{name} is gone ..."
+#~ msgstr "{name} se n'è andato ..."
+
+#~ msgid "Met 1 peer"
+#~ msgstr "1 peer incontrato"
+
+#, python-brace-format
+#~ msgid "Met {num} peers"
+#~ msgstr "{num} peers incontrati"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2019-10-23 20:56+0200\n"
+"POT-Creation-Date: 2026-05-24 02:09+0000\n"
 "PO-Revision-Date: 2019-11-02 10:00+0008\n"
 "Last-Translator: 极客之眼-初九 <511225068@qq.com>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -42,6 +42,13 @@ msgstr "创建密钥中, 请勿断电..."
 msgid "Hey, channel {channel} is free! Your AP will say thanks."
 msgstr "嘿，频道{channel}是免费的！你的AP会说谢谢。"
 
+msgid "Reading last session logs ..."
+msgstr ""
+
+#, python-brace-format
+msgid "Read {lines_so_far} log lines so far ..."
+msgstr ""
+
 msgid "I'm bored ..."
 msgstr "我无聊了..."
 
@@ -63,6 +70,13 @@ msgstr "我很伤心..."
 msgid "I'm sad"
 msgstr "我伤心了"
 
+#, fuzzy
+msgid "Leave me alone ..."
+msgstr "我可能是天煞孤星..."
+
+msgid "I'm mad at you!"
+msgstr ""
+
 msgid "I'm living the life!"
 msgstr ""
 
@@ -77,22 +91,6 @@ msgstr "我玩的好开心!"
 
 msgid "My crime is that of curiosity ..."
 msgstr "我最大的缺点就是好奇..."
-
-#, python-brace-format
-msgid "Hello {name}! Nice to meet you."
-msgstr "你好{name}!很高兴认识你."
-
-#, python-brace-format
-msgid "Unit {name} is nearby!"
-msgstr "小队{name}就在附近！"
-
-#, python-brace-format
-msgid "Uhm ... goodbye {name}"
-msgstr "额 ... 再见{name}"
-
-#, python-brace-format
-msgid "{name} is gone ..."
-msgstr "{name} 它走了 ..."
 
 #, python-brace-format
 msgid "Whoops ... {name} is gone."
@@ -173,16 +171,20 @@ msgstr "已捕获{mac}!"
 msgid "Cool, we got {num} new handshake{plural}!"
 msgstr "太酷了, 我们抓到了{num}新的猎物{plural}!"
 
-#, python-brace-format
-msgid "You have {count} new message{plural}!"
-msgstr "主人，有{count}新消息{plural}!"
-
 msgid "Oops, something went wrong ... Rebooting ..."
 msgstr "行动,额等等有点小问题... 重启ing ..."
 
 #, python-brace-format
+msgid "Uploading data to {to} ..."
+msgstr ""
+
+#, python-brace-format
 msgid "Kicked {num} stations\n"
 msgstr "限制了{num}个猎物\n"
+
+#, fuzzy
+msgid "Made >999 new friends\n"
+msgstr "交了{num}新朋友\n"
 
 #, python-brace-format
 msgid "Made {num} new friends\n"
@@ -191,13 +193,6 @@ msgstr "交了{num}新朋友\n"
 #, python-brace-format
 msgid "Got {num} handshakes\n"
 msgstr "捕获了{num}握手包\n"
-
-msgid "Met 1 peer"
-msgstr "有{num}同龄人"
-
-#, python-brace-format
-msgid "Met {num} peers"
-msgstr ""
 
 #, python-brace-format
 msgid ""
@@ -223,3 +218,26 @@ msgstr "分"
 
 msgid "second"
 msgstr "秒"
+
+#, python-brace-format
+#~ msgid "Hello {name}! Nice to meet you."
+#~ msgstr "你好{name}!很高兴认识你."
+
+#, python-brace-format
+#~ msgid "Unit {name} is nearby!"
+#~ msgstr "小队{name}就在附近！"
+
+#, python-brace-format
+#~ msgid "Uhm ... goodbye {name}"
+#~ msgstr "额 ... 再见{name}"
+
+#, python-brace-format
+#~ msgid "{name} is gone ..."
+#~ msgstr "{name} 它走了 ..."
+
+#, python-brace-format
+#~ msgid "You have {count} new message{plural}!"
+#~ msgstr "主人，有{count}新消息{plural}!"
+
+#~ msgid "Met 1 peer"
+#~ msgstr "有{num}同龄人"

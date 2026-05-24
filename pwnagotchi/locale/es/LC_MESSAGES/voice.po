@@ -7,14 +7,14 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2019-10-09 17:42+0200\n"
+"POT-Creation-Date: 2026-05-24 02:09+0000\n"
 "PO-Revision-Date: 2020-08-25 23:06+0200\n"
 "Last-Translator: Sergio Ruiz <serginator@gmail.com>\n"
+"Language-Team: \n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language-Team: \n"
 "X-Generator: Poedit 2.4.1\n"
 
 msgid "ZzzzZZzzzzZzzz"
@@ -35,9 +35,19 @@ msgstr "IA lista."
 msgid "The neural network is ready."
 msgstr "La red neuronal está lista."
 
+msgid "Generating keys, do not turn off ..."
+msgstr ""
+
 #, python-brace-format
 msgid "Hey, channel {channel} is free! Your AP will say thanks."
 msgstr "¡Oye, el canal {channel} está libre! Tu AP lo agradecerá."
+
+msgid "Reading last session logs ..."
+msgstr ""
+
+#, python-brace-format
+msgid "Read {lines_so_far} log lines so far ..."
+msgstr ""
 
 msgid "I'm bored ..."
 msgstr "Estoy aburrido ..."
@@ -60,6 +70,13 @@ msgstr "Estoy muy triste ..."
 msgid "I'm sad"
 msgstr "Estoy triste"
 
+#, fuzzy
+msgid "Leave me alone ..."
+msgstr "Me siento tan solo ..."
+
+msgid "I'm mad at you!"
+msgstr ""
+
 msgid "I'm living the life!"
 msgstr "¡Estoy viviendo la vida!"
 
@@ -76,22 +93,6 @@ msgid "My crime is that of curiosity ..."
 msgstr "Mi crimen es la curiosidad ..."
 
 #, python-brace-format
-msgid "Hello {name}! Nice to meet you. {name}"
-msgstr "¡Hola {name}! Encantado de conocerte. {name}"
-
-#, python-brace-format
-msgid "Unit {name} is nearby! {name}"
-msgstr "¡La unidad {name} está cerca! {name}"
-
-#, python-brace-format
-msgid "Uhm ... goodbye {name}"
-msgstr "Uhm ... adiós {name}"
-
-#, python-brace-format
-msgid "{name} is gone ..."
-msgstr "{name} se fue ..."
-
-#, python-brace-format
 msgid "Whoops ... {name} is gone."
 msgstr "Ups ... {name} se fue."
 
@@ -101,6 +102,12 @@ msgstr "¡{name} perdido!"
 
 msgid "Missed!"
 msgstr "¡Perdido!"
+
+msgid "Good friends are a blessing!"
+msgstr ""
+
+msgid "I love my friends!"
+msgstr ""
 
 msgid "Nobody wants to play with me ..."
 msgstr "Nadie quiere jugar conmigo ..."
@@ -168,8 +175,16 @@ msgid "Oops, something went wrong ... Rebooting ..."
 msgstr "Oops, algo salió mal ... Reiniciando ..."
 
 #, python-brace-format
+msgid "Uploading data to {to} ..."
+msgstr ""
+
+#, python-brace-format
 msgid "Kicked {num} stations\n"
 msgstr "Expulsamos {num} estaciones\n"
+
+#, fuzzy
+msgid "Made >999 new friends\n"
+msgstr "Hice {num} nuevos amigos\n"
 
 #, python-brace-format
 msgid "Made {num} new friends\n"
@@ -179,22 +194,15 @@ msgstr "Hice {num} nuevos amigos\n"
 msgid "Got {num} handshakes\n"
 msgstr "Consegui {num} handshakes\n"
 
-msgid "Met 1 peer"
-msgstr "Conocí 1 colega"
-
-#, python-brace-format
-msgid "Met {num} peers"
-msgstr "Conocí {num} colegas"
-
 #, python-brace-format
 msgid ""
 "I've been pwning for {duration} and kicked {deauthed} clients! I've also met "
-"{associated} new friends and ate {handshakes} handshakes! #pwnagotchi #pwnlog "
-"#pwnlife #hacktheplanet #skynet"
+"{associated} new friends and ate {handshakes} handshakes! #pwnagotchi "
+"#pwnlog #pwnlife #hacktheplanet #skynet"
 msgstr ""
 "¡He estado pwneando por {duration} y expulsé {deauthed} clientes! También "
-"conocí {associated} nuevos amigos y comí {handshakes} handshakes! #pwnagotchi "
-"#pwnlog #pwnlife #hacktheplanet #skynet"
+"conocí {associated} nuevos amigos y comí {handshakes} handshakes! "
+"#pwnagotchi #pwnlog #pwnlife #hacktheplanet #skynet"
 
 msgid "hours"
 msgstr "horas"
@@ -213,3 +221,26 @@ msgstr "minuto"
 
 msgid "second"
 msgstr "segundo"
+
+#, python-brace-format
+#~ msgid "Hello {name}! Nice to meet you. {name}"
+#~ msgstr "¡Hola {name}! Encantado de conocerte. {name}"
+
+#, python-brace-format
+#~ msgid "Unit {name} is nearby! {name}"
+#~ msgstr "¡La unidad {name} está cerca! {name}"
+
+#, python-brace-format
+#~ msgid "Uhm ... goodbye {name}"
+#~ msgstr "Uhm ... adiós {name}"
+
+#, python-brace-format
+#~ msgid "{name} is gone ..."
+#~ msgstr "{name} se fue ..."
+
+#~ msgid "Met 1 peer"
+#~ msgstr "Conocí 1 colega"
+
+#, python-brace-format
+#~ msgid "Met {num} peers"
+#~ msgstr "Conocí {num} colegas"
