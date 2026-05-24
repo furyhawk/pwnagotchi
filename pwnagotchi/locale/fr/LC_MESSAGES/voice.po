@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2019-11-29 21:50+0100\n"
+"POT-Creation-Date: 2026-05-24 02:09+0000\n"
 "PO-Revision-Date: 2019-10-03 10:34+0200\n"
 "Last-Translator: quantumsheep <7271496+quantumsheep@users.noreply.github."
 "com>\n"
@@ -93,30 +93,6 @@ msgid "My crime is that of curiosity ..."
 msgstr "Mon crime, c'est la curiosité..."
 
 #, python-brace-format
-msgid "Hello {name}! Nice to meet you."
-msgstr "Bonjour {name} ! Ravi de te rencontrer."
-
-#, python-brace-format
-msgid "Yo {name}! Sup?"
-msgstr "Yo {name} ! Quoi de neuf ?"
-
-#, python-brace-format
-msgid "Hey {name} how are you doing?"
-msgstr "Hey {name} comment vas-tu ?"
-
-#, python-brace-format
-msgid "Unit {name} is nearby!"
-msgstr "L'unité {name} est proche !"
-
-#, python-brace-format
-msgid "Uhm ... goodbye {name}"
-msgstr "Hum... au revoir {name}"
-
-#, python-brace-format
-msgid "{name} is gone ..."
-msgstr "{name} est parti ..."
-
-#, python-brace-format
 msgid "Whoops ... {name} is gone."
 msgstr "Oups... {name} est parti."
 
@@ -195,16 +171,20 @@ msgstr "Je kick et je bannis {mac} !"
 msgid "Cool, we got {num} new handshake{plural}!"
 msgstr "Cool, on a {num} nouve(l/aux) handshake{plural} !"
 
-#, python-brace-format
-msgid "You have {count} new message{plural}!"
-msgstr "Tu as {num} nouveau(x) message{plural} !"
-
 msgid "Oops, something went wrong ... Rebooting ..."
 msgstr "Oups, quelque chose s'est mal passé... Redémarrage..."
 
 #, python-brace-format
+msgid "Uploading data to {to} ..."
+msgstr ""
+
+#, python-brace-format
 msgid "Kicked {num} stations\n"
 msgstr "{num} stations kick\n"
+
+#, fuzzy
+msgid "Made >999 new friends\n"
+msgstr "A fait {num} nouve(l/aux) ami(s)\n"
 
 #, python-brace-format
 msgid "Made {num} new friends\n"
@@ -213,13 +193,6 @@ msgstr "A fait {num} nouve(l/aux) ami(s)\n"
 #, python-brace-format
 msgid "Got {num} handshakes\n"
 msgstr "A {num} handshakes\n"
-
-msgid "Met 1 peer"
-msgstr "1 camarade rencontré"
-
-#, python-brace-format
-msgid "Met {num} peers"
-msgstr "{num} camarades recontrés"
 
 #, python-brace-format
 msgid ""
@@ -248,3 +221,38 @@ msgstr "minute"
 
 msgid "second"
 msgstr "seconde"
+
+#, python-brace-format
+#~ msgid "Hello {name}! Nice to meet you."
+#~ msgstr "Bonjour {name} ! Ravi de te rencontrer."
+
+#, python-brace-format
+#~ msgid "Yo {name}! Sup?"
+#~ msgstr "Yo {name} ! Quoi de neuf ?"
+
+#, python-brace-format
+#~ msgid "Hey {name} how are you doing?"
+#~ msgstr "Hey {name} comment vas-tu ?"
+
+#, python-brace-format
+#~ msgid "Unit {name} is nearby!"
+#~ msgstr "L'unité {name} est proche !"
+
+#, python-brace-format
+#~ msgid "Uhm ... goodbye {name}"
+#~ msgstr "Hum... au revoir {name}"
+
+#, python-brace-format
+#~ msgid "{name} is gone ..."
+#~ msgstr "{name} est parti ..."
+
+#, python-brace-format
+#~ msgid "You have {count} new message{plural}!"
+#~ msgstr "Tu as {num} nouveau(x) message{plural} !"
+
+#~ msgid "Met 1 peer"
+#~ msgstr "1 camarade rencontré"
+
+#, python-brace-format
+#~ msgid "Met {num} peers"
+#~ msgstr "{num} camarades recontrés"

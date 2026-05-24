@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2019-11-29 21:50+0100\n"
+"POT-Creation-Date: 2026-05-24 02:09+0000\n"
 "PO-Revision-Date: 2020-01-18 21:56+ZONE\n"
 "Last-Translator: Dennis Kjær Jensen <signout@signout.dk>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -92,30 +92,6 @@ msgid "My crime is that of curiosity ..."
 msgstr "Min forbrydelse er at være nysgerrig ..."
 
 #, python-brace-format
-msgid "Hello {name}! Nice to meet you."
-msgstr "Hej {name}! Rart at møde dig."
-
-#, python-brace-format
-msgid "Yo {name}! Sup?"
-msgstr "Hey {name}! Hvasså?"
-
-#, python-brace-format
-msgid "Hey {name} how are you doing?"
-msgstr "Hej {name} hvordan har du det?"
-
-#, python-brace-format
-msgid "Unit {name} is nearby!"
-msgstr "Enheden {name} er lige i nærheden!"
-
-#, python-brace-format
-msgid "Uhm ... goodbye {name}"
-msgstr "Uhm ... farvel {name}"
-
-#, python-brace-format
-msgid "{name} is gone ..."
-msgstr "{name} er væk ..."
-
-#, python-brace-format
 msgid "Whoops ... {name} is gone."
 msgstr "Hovsa ... {name} er væk."
 
@@ -194,16 +170,21 @@ msgstr "Kickbanner {mac}!"
 msgid "Cool, we got {num} new handshake{plural}!"
 msgstr "Fedt, vi har fået {num} nye handshake{plural}!"
 
-#, python-brace-format
-msgid "You have {count} new message{plural}!"
-msgstr "Du har {count} nye beskeder"
-
-msgid "Ops, something went wrong ... Rebooting ..."
+#, fuzzy
+msgid "Oops, something went wrong ... Rebooting ..."
 msgstr "Ups, noget gik galt ... Genstarter."
+
+#, python-brace-format
+msgid "Uploading data to {to} ..."
+msgstr ""
 
 #, python-brace-format
 msgid "Kicked {num} stations\n"
 msgstr "Sparkede {num} af\n"
+
+#, fuzzy
+msgid "Made >999 new friends\n"
+msgstr "Har fået {num} nye venner\n"
 
 #, python-brace-format
 msgid "Made {num} new friends\n"
@@ -213,21 +194,15 @@ msgstr "Har fået {num} nye venner\n"
 msgid "Got {num} handshakes\n"
 msgstr "Har fået {num} nyehandshakes\n"
 
-msgid "Met 1 peer"
-msgstr "Har mødt 1 peer"
-
-#, python-brace-format
-msgid "Met {num} peers"
-msgstr "Har mødt {num} peers"
-
 #, python-brace-format
 msgid ""
 "I've been pwning for {duration} and kicked {deauthed} clients! I've also met "
 "{associated} new friends and ate {handshakes} handshakes! #pwnagotchi "
 "#pwnlog #pwnlife #hacktheplanet #skynet"
-msgstr "Jeg har pwnet i {duration} og kicket {dauthed} klienter! Jeg har også "
-"mødt {associated} nye venner og spist {handshakes} håndtryk! #pwnagotchi "
-"#pwnlog #pwnlife #hacktheplanet #skynet"
+msgstr ""
+"Jeg har pwnet i {duration} og kicket {dauthed} klienter! Jeg har også mødt "
+"{associated} nye venner og spist {handshakes} håndtryk! #pwnagotchi #pwnlog "
+"#pwnlife #hacktheplanet #skynet"
 
 msgid "hours"
 msgstr "timer"
@@ -246,3 +221,38 @@ msgstr "minut"
 
 msgid "second"
 msgstr "sekund"
+
+#, python-brace-format
+#~ msgid "Hello {name}! Nice to meet you."
+#~ msgstr "Hej {name}! Rart at møde dig."
+
+#, python-brace-format
+#~ msgid "Yo {name}! Sup?"
+#~ msgstr "Hey {name}! Hvasså?"
+
+#, python-brace-format
+#~ msgid "Hey {name} how are you doing?"
+#~ msgstr "Hej {name} hvordan har du det?"
+
+#, python-brace-format
+#~ msgid "Unit {name} is nearby!"
+#~ msgstr "Enheden {name} er lige i nærheden!"
+
+#, python-brace-format
+#~ msgid "Uhm ... goodbye {name}"
+#~ msgstr "Uhm ... farvel {name}"
+
+#, python-brace-format
+#~ msgid "{name} is gone ..."
+#~ msgstr "{name} er væk ..."
+
+#, python-brace-format
+#~ msgid "You have {count} new message{plural}!"
+#~ msgstr "Du har {count} nye beskeder"
+
+#~ msgid "Met 1 peer"
+#~ msgstr "Har mødt 1 peer"
+
+#, python-brace-format
+#~ msgid "Met {num} peers"
+#~ msgstr "Har mødt {num} peers"

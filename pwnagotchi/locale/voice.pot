@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2019-11-29 21:50+0100\n"
+"POT-Creation-Date: 2026-05-24 02:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -92,30 +92,6 @@ msgid "My crime is that of curiosity ..."
 msgstr ""
 
 #, python-brace-format
-msgid "Hello {name}! Nice to meet you."
-msgstr ""
-
-#, python-brace-format
-msgid "Yo {name}! Sup?"
-msgstr ""
-
-#, python-brace-format
-msgid "Hey {name} how are you doing?"
-msgstr ""
-
-#, python-brace-format
-msgid "Unit {name} is nearby!"
-msgstr ""
-
-#, python-brace-format
-msgid "Uhm ... goodbye {name}"
-msgstr ""
-
-#, python-brace-format
-msgid "{name} is gone ..."
-msgstr ""
-
-#, python-brace-format
 msgid "Whoops ... {name} is gone."
 msgstr ""
 
@@ -194,15 +170,18 @@ msgstr ""
 msgid "Cool, we got {num} new handshake{plural}!"
 msgstr ""
 
-#, python-brace-format
-msgid "You have {count} new message{plural}!"
-msgstr ""
-
 msgid "Oops, something went wrong ... Rebooting ..."
 msgstr ""
 
 #, python-brace-format
+msgid "Uploading data to {to} ..."
+msgstr ""
+
+#, python-brace-format
 msgid "Kicked {num} stations\n"
+msgstr ""
+
+msgid "Made >999 new friends\n"
 msgstr ""
 
 #, python-brace-format
@@ -211,13 +190,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "Got {num} handshakes\n"
-msgstr ""
-
-msgid "Met 1 peer"
-msgstr ""
-
-#, python-brace-format
-msgid "Met {num} peers"
 msgstr ""
 
 #, python-brace-format
@@ -243,8 +215,4 @@ msgid "minute"
 msgstr ""
 
 msgid "second"
-msgstr ""
-
-#, python-brace-format
-msgid "Uploading data to {to} ..."
 msgstr ""
