@@ -1,0 +1,120 @@
+# .github/workflows/i18n-regen.yml
+#
+# Regenerates voice.pot and every voice.po from the current voice.py source,
+# marking removed msgids as obsolete. Opens a PR with the result.
+#
+# Triggers:
+#   - Push to master that touches pwnagotchi/voice.py
+#   - Manual dispatch from the Actions tab (for catching up after multiple
+#     voice.py edits, or after dropping a new locale)
+#
+# This satisfies Phase 1.5 sub-task A's i18n acceptance gate by automating
+# the step that requires the gettext toolchain (xgettext / msgmerge / msgfmt),
+# which is not available in the dev / CI container where Claude Code runs.
+
+name: i18n catalogue regeneration
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'pwnagotchi/voice.py'
+      - 'scripts/language.sh'
+  workflow_dispatch:
+
+permissions:
+  contents: write       # for create-pull-request to push the branch
+  pull-requests: write  # for create-pull-request to open the PR
+
+jobs:
+  regen-locales:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out master
+        uses: actions/checkout@v6
+
+      - name: Install gettext toolchain
+        # gettext is preinstalled on ubuntu-latest, but install it
+        # defensively so a future runner-image change can't silently
+        # break this workflow.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gettext
+
+      - name: Verify toolchain
+        run: |
+          xgettext --version | head -1
+          msgmerge --version | head -1
+          msgfmt --version | head -1
+
+      - name: Regenerate .pot and merge into every .po
+        # scripts/language.sh update <lang>:
+        #   1) xgettext rewrites pwnagotchi/locale/voice.pot from voice.py
+        #   2) msgmerge --update <lang>/LC_MESSAGES/voice.po voice.pot
+        #      marks removed msgids as obsolete (#~ lines) and surfaces
+        #      any new strings as untranslated entries.
+        run: |
+          set -eu
+          for lang_dir in pwnagotchi/locale/*/; do
+            lang=$(basename "$lang_dir")
+            echo "::group::Updating locale: $lang"
+            ./scripts/language.sh update "$lang"
+            echo "::endgroup::"
+          done
+
+      - name: Compile .mo files (verification only; .mo files are gitignored)
+        # If any .po file is malformed after msgmerge, msgfmt will fail.
+        # This catches that before we open a PR. The compiled .mo files
+        # themselves are gitignored and are rebuilt during the image build.
+        run: make langs
+
+      - name: Show diff summary
+        # msgmerge updates the POT-Creation-Date header on every run, so
+        # expect at least a small diff per file even on no-op runs. This
+        # step makes the actual content delta visible in the workflow log.
+        run: |
+          echo "::group::Diff stat"
+          git diff --stat pwnagotchi/locale/ || true
+          echo "::endgroup::"
+          echo "::group::Files changed"
+          git diff --name-only pwnagotchi/locale/ || true
+          echo "::endgroup::"
+
+      - name: Open PR with regenerated catalogues
+        uses: peter-evans/create-pull-request@v8
+        with:
+          # Default GITHUB_TOKEN is used implicitly. Commits authored by
+          # the github-actions[bot] don't re-trigger workflows when merged,
+          # so there's no recursion risk with the path filter above.
+          commit-message: |
+            chore(i18n): regenerate voice.pot and merge into all locales
+
+            Automated regeneration after voice.py changes. Marks orphaned
+            msgids as obsolete (#~) and pulls in any new strings.
+          branch: chore/i18n-regen
+          # Delete the branch automatically after the PR is merged so the
+          # next run starts from a clean slate.
+          delete-branch: true
+          title: 'chore(i18n): regenerate voice locale catalogues'
+          body: |
+            Automated PR opened by the `i18n-regen` workflow after a change
+            to `pwnagotchi/voice.py`.
+
+            **What this PR does**
+            - Regenerates `pwnagotchi/locale/voice.pot` from the current `voice.py`
+            - Runs `msgmerge` against every `pwnagotchi/locale/<lang>/LC_MESSAGES/voice.po`
+            - Marks removed `msgid`s as obsolete (`#~` lines) and surfaces any
+              new strings as untranslated entries
+
+            **What to check before merging**
+            - The obsolete entries match the strings you expected to remove
+            - No translated strings were accidentally dropped from a `.po` file
+            - `make langs` exited 0 in the workflow log (it ran as a verification step)
+
+            **What does NOT happen here**
+            - `.mo` files are not committed — they're gitignored and rebuilt at
+              image-build time
+            - No code changes — locale `.po` / `.pot` only
+          labels: |
+            i18n
+            automated
