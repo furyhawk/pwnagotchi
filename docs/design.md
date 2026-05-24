@@ -624,23 +624,58 @@ The action buttons (Shutdown, Reboot, Restart) live in `pwnagotchi/ui/web/templa
 
 ---
 
-### 6.3 Phase 1.7 Deliverables
+### 6.3 Sub-task C — Demote plugin executor shutdown errors to DEBUG
+
+**What:** During mode transitions (manual→auto restart), the `ThreadPoolExecutor` in `pwnagotchi/plugins/__init__.py` is shut down while `on_ui_update` callbacks from enabled plugins are still being dispatched at 2-second intervals. The `one()` function's `executor.submit()` raises `RuntimeError: cannot schedule new futures after shutdown`, which the current `except Exception` handler logs at ERROR level with a full traceback — once per plugin per UI refresh cycle, generating hundreds of ERROR lines per mode transition.
+
+This is not a plugin bug. It is a known race condition in the executor lifecycle during mode transitions. The `RuntimeError` from a shut-down executor is an expected operational event, not an error.
+
+**Files:** `pwnagotchi/plugins/__init__.py`
+
+**What to do:**
+
+In `one()`, split the single `except Exception as e:` block into two handlers:
+
+```python
+except RuntimeError as e:
+    # Executor shut down during mode transition — expected, not an error.
+    logging.debug("plugin executor shut down, skipping %s.%s: %s" % (plugin_name, cb_name, e))
+except Exception as e:
+    logging.error("error while running %s.%s : %s" % (plugin_name, cb_name, e))
+    logging.error(e, exc_info=True)
+```
+
+The `RuntimeError` path logs at DEBUG only — invisible in normal operation, capturable with `--debug`. All other exceptions continue to surface as ERROR with full traceback so genuine plugin bugs remain visible.
+
+**Claude Code prompt:**
+
+> *"Read `docs/design.md` Section 6.3. In `pwnagotchi/plugins/__init__.py`, find the `one()` function. Split the single `except Exception as e:` block into two: first `except RuntimeError as e:` that calls `logging.debug('plugin executor shut down, skipping %s.%s: %s' % (plugin_name, cb_name, e))`; then the existing `except Exception as e:` block unchanged. Show me the diff before applying. Do not touch any other function in this file. Commit: `Phase 1.7c: demote plugin executor shutdown errors to DEBUG`."*
+
+**Acceptance:**
+- `grep -A4 "except RuntimeError" pwnagotchi/plugins/__init__.py` shows the new handler with `logging.debug`
+- On a booted image: no `cannot schedule new futures after shutdown` lines in pwnlog during mode transitions
+- A genuine plugin exception (e.g. a plugin that raises `ValueError`) still appears as `[ERROR]` in pwnlog
+
+---
+
+### 6.4 Phase 1.7 Deliverables
 
 | Deliverable | File(s) | Acceptance |
 |---|---|---|
 | `AI_AVAILABLE` flag | `pwnagotchi/ai/__init__.py` | `python3 -c 'import pwnagotchi.ai; print(pwnagotchi.ai.AI_AVAILABLE)'` prints `False` |
 | AI `ImportError` handled as `WARNING` | `pwnagotchi/ai/__init__.py` | pwnlog shows `[WARNING]` not `[ERROR]` for missing TensorFlow; no traceback |
-| Dead nav tabs removed | `pwnagotchi/ui/web/templates/base.html` | grep for inbox/Inbox/Profile/Peers returns nothing in base.html |
-| Nav bar pinned to bottom | `pwnagotchi/ui/web/templates/base.html` | `data-position="fixed"` present; only Home and Plugins tabs visible |
+| Dead nav tabs removed; nav pinned to bottom | `pwnagotchi/ui/web/templates/base.html` | grep for inbox/Inbox/Profile/Peers returns nothing; `data-position="fixed"` present |
 | `active_page` default corrected | `pwnagotchi/ui/web/templates/base.html` | Default is `'home'` not `'inbox'` |
+| Executor shutdown errors demoted | `pwnagotchi/plugins/__init__.py` | No `cannot schedule new futures` ERROR lines in pwnlog during mode transitions |
 | `CHANGELOG.md` updated | `CHANGELOG.md` | Phase 1.7 entry documents all three fixes |
 
-### 6.4 Phase 1.7 Sequence
+### 6.5 Phase 1.7 Sequence
 
-1. Sub-task A: Fix `ai/__init__.py` → confirm `AI_AVAILABLE` importable → commit
-2. Sub-task B: Edit `base.html` — remove four dead nav entries, fix active_page default, add fixed footer attributes → commit
-3. Update `CHANGELOG.md` → commit
-4. Boot image: verify pwnlog has no ERROR for TF, verify web UI shows only Home and Plugins pinned to bottom → tag **v1.9.3**
+1. Sub-task A: Fix `ai/__init__.py` → confirm `AI_AVAILABLE` importable → commit `Phase 1.7a`
+2. Sub-task B: Edit `base.html` → remove four dead nav entries, fix active_page default, add fixed footer attributes → commit `Phase 1.7b`
+3. Sub-task C: Split `except` in `plugins/__init__.py` `one()` function → commit `Phase 1.7c`
+4. Update `CHANGELOG.md` → commit
+5. Boot image: verify pwnlog has no ERROR for TF, no ERROR flood during mode transition, web UI shows only Home and Plugins pinned to bottom → tag **v1.9.3**
 
 ---
 
