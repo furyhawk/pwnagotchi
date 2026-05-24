@@ -284,13 +284,30 @@ Three precise changes to `base.html`:
 
 ---
 
+#### Sub-task C — Demote plugin executor shutdown errors
+
+**Files:** `pwnagotchi/plugins/__init__.py`
+
+**Context:** During mode transitions, `executor.submit()` in `one()` raises `RuntimeError: cannot schedule new futures after shutdown`. The current `except Exception` handler logs this at ERROR with a traceback — hundreds of times per transition. It is an expected operational event, not a plugin bug.
+
+**Prompt for Claude Code:**
+> *"Read `docs/design.md` Section 6.3. In `pwnagotchi/plugins/__init__.py`, find the `one()` function. Split the single `except Exception as e:` into two handlers: first `except RuntimeError as e:` calling `logging.debug('plugin executor shut down, skipping %s.%s: %s' % (plugin_name, cb_name, e))`; then the existing `except Exception as e:` block unchanged. Show me the diff before applying. Do not touch any other function. Commit: `Phase 1.7c: demote plugin executor shutdown errors to DEBUG`."*
+
+**Acceptance:**
+- `grep -A4 "except RuntimeError" pwnagotchi/plugins/__init__.py` shows the DEBUG handler
+- No `cannot schedule new futures` ERROR lines in pwnlog during mode transitions
+
+---
+
 #### Phase 1.7 acceptance checklist
 - [ ] `python3 -c 'import pwnagotchi.ai; print(pwnagotchi.ai.AI_AVAILABLE)'` prints `False`
 - [ ] pwnlog shows `[WARNING]` not `[ERROR]` for missing TensorFlow; no traceback
 - [ ] `grep -n "inbox\|Inbox\|Profile\|Peers" pwnagotchi/ui/web/templates/base.html` returns nothing
 - [ ] `grep "data-position" pwnagotchi/ui/web/templates/base.html` returns `data-position="fixed"`
 - [ ] `grep "active_page|default" pwnagotchi/ui/web/templates/base.html` shows `'home'` not `'inbox'`
+- [ ] `grep -A4 "except RuntimeError" pwnagotchi/plugins/__init__.py` shows DEBUG handler
 - [ ] Web UI: only Home and Plugins tabs, pinned to bottom; Shutdown/Reboot/Restart still functional
+- [ ] No `cannot schedule new futures` ERROR lines in pwnlog during mode transitions
 - [ ] CHANGELOG.md updated
 
 ---
